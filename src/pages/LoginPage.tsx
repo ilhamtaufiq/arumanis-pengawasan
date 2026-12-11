@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { ApiError, exchangeHandoffCode, me, syncAuthToken, unwrapEntity } from '@/lib/api'
+import { ApiError, exchangeHandoffCode, login, me, syncAuthToken, unwrapEntity } from '@/lib/api'
 import type { AuthUser } from '@pengawas/shared'
 import { Button, Surface } from '@/components/ui'
 import { Camera, ClipboardList, MessageSquareText, ShieldCheck } from 'lucide-react'
@@ -36,8 +36,8 @@ export function LoginPage() {
     ),
   )
   const lastSyncedRef = useRef<string | null>(null)
-  const redirectedToSignInRef = useRef(false)
-  const [selfRedirectBlocked, setSelfRedirectBlocked] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
 
   // Sesi yang mungkin sudah ada (cookie masih valid). Dicek dulu supaya
   // tidak menukar kode sekali pakai padahal sebenarnya sudah login.
@@ -74,6 +74,14 @@ export function LoginPage() {
     },
   })
 
+  const loginMutation = useMutation({
+    mutationFn: () => login({ email: email.trim(), password }),
+    onSuccess: (user) => {
+      queryClient.setQueryData(['auth', 'me'], user)
+      navigate(from, { replace: true })
+    },
+  })
+
   useEffect(() => {
     if (sessionQuery.isFetching) {
       return
@@ -95,20 +103,6 @@ export function LoginPage() {
       return
     }
 
-    if (redirectedToSignInRef.current || selfRedirectBlocked) {
-      return
-    }
-
-    redirectedToSignInRef.current = true
-    const redirectTarget = getPengawasPublicPath(from)
-    const signInUrl = getMainAppSignInUrl(redirectTarget)
-    if (signInUrl === window.location.href) {
-      // VITE_MAIN_APP_URL belum dikonfigurasi dan origin sama dengan app ini:
-      // replace akan loop ke halaman ini sendiri. Tampilkan error saja.
-      setSelfRedirectBlocked(true)
-      return
-    }
-    window.location.replace(signInUrl)
   }, [
     from,
     handoffCode,
@@ -117,7 +111,6 @@ export function LoginPage() {
     sessionQuery.data,
     sessionQuery.isFetching,
     navigate,
-    selfRedirectBlocked,
   ])
 
   const error =
@@ -127,30 +120,62 @@ export function LoginPage() {
     syncMutation.isPending
     || ((handoffCode || ssoToken) && sessionQuery.isFetching && !syncMutation.isError)
 
-  if (selfRedirectBlocked) {
+  if (!handoffCode && !ssoToken) {
+    const loginError =
+      loginMutation.error instanceof ApiError
+        ? loginMutation.error.message
+        : loginMutation.isError
+          ? 'Gagal masuk. Periksa koneksi lalu coba lagi.'
+          : null
     return (
       <AuthShell>
         <Surface className="auth-card">
-          <div className="auth-eyebrow">Arumanis</div>
-          <h1 className="auth-title">Konfigurasi login belum lengkap</h1>
+          <div className="auth-eyebrow">Arumanis Pengawasan</div>
+          <h1 className="auth-title">Masuk</h1>
           <p className="auth-description">
-            Alamat aplikasi utama (VITE_MAIN_APP_URL) belum dikonfigurasi sehingga tidak bisa
-            mengalihkan ke login Arumanis. Hubungi administrator.
+            Masuk dengan akun APIAMIS yang sama seperti di Arumanis. Data pengguna diambil
+            langsung dari APIAMIS.
           </p>
-        </Surface>
-      </AuthShell>
-    )
-  }
-
-  if (!handoffCode && !ssoToken) {
-    return (
-      <AuthShell>
-        <Surface className="auth-card auth-card--loading">
-          <div className="auth-eyebrow">Arumanis</div>
-          <div className="auth-title">Mengalihkan ke login Arumanis...</div>
-          <div className="auth-description">
-            Panel pengawasan memakai SSO. Anda akan masuk melalui aplikasi utama Arumanis.
-          </div>
+          <form
+            className="auth-form"
+            onSubmit={(event) => {
+              event.preventDefault()
+              loginMutation.mutate()
+            }}
+          >
+            <label className="field">
+              <span>Email</span>
+              <input
+                className="neo-input"
+                type="email"
+                autoComplete="username"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </label>
+            <label className="field">
+              <span>Kata sandi</span>
+              <input
+                className="neo-input"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+            </label>
+            {loginError ? <div className="form-error">{loginError}</div> : null}
+            <Button type="submit" variant="primary" disabled={loginMutation.isPending}>
+              {loginMutation.isPending ? 'Memeriksa...' : 'Masuk'}
+            </Button>
+          </form>
+          <p className="auth-description">
+            Atau masuk melalui{' '}
+            <a href={getMainAppSignInUrl(getPengawasPublicPath(from))}>portal Arumanis</a>{' '}
+            (SSO).
+          </p>
         </Surface>
       </AuthShell>
     )
@@ -236,7 +261,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
             <span><ClipboardList size={14} /> Paket diawasi</span>
             <span><Camera size={14} /> Foto 0–100%</span>
             <span><MessageSquareText size={14} /> Tiket lapangan</span>
-            <span><ShieldCheck size={14} /> SSO Arumanis</span>
+            <span><ShieldCheck size={14} /> Akun APIAMIS</span>
           </div>
         </section>
         <div className="login-main">{children}</div>
