@@ -5,11 +5,9 @@ import { ImpersonateBanner } from '@/components/ImpersonateBanner'
 import { PendingFotoUploadBanner } from '@/components/PendingFotoUploadBanner'
 import { NotificationBell } from '@/components/NotificationBell'
 import {
-  Bell,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
-  Ellipsis,
   LayoutDashboard,
   LogOut,
   MessageSquareText,
@@ -22,7 +20,6 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CommandSearch } from '@/components/CommandSearch'
 import { useNotificationRealtime } from '@/hooks/useNotificationRealtime'
-import { useUnreadNotifications } from '@/hooks/useNotifications'
 import { usePresenceHeartbeat } from '@/hooks/usePresenceHeartbeat'
 import { LiveChatWidget } from '@/features/live-chat/LiveChatWidget'
 
@@ -73,9 +70,6 @@ export function AppLayout({
   const [welcomeDismissed, setWelcomeDismissed] = useState(false)
   const [notificationPopupBlocking, setNotificationPopupBlocking] = useState(true)
   const [commandOpen, setCommandOpen] = useState(false)
-  const [moreOpen, setMoreOpen] = useState(false)
-  const unreadQuery = useUnreadNotifications()
-  const unreadCount = unreadQuery.data?.unread_count ?? 0
   const welcomeEligible =
     typeof window !== 'undefined' && window.localStorage.getItem('arumanis.welcome-hidden') !== 'true'
   const welcomeOpen = welcomeEligible && !welcomeDismissed && !notificationPopupBlocking
@@ -100,10 +94,6 @@ export function AppLayout({
     document.addEventListener('keydown', down)
     return () => document.removeEventListener('keydown', down)
   }, [])
-
-  useEffect(() => {
-    setMoreOpen(false)
-  }, [location.pathname])
 
   function handleNavClick() {
     if (window.innerWidth < 1100) {
@@ -217,46 +207,11 @@ export function AppLayout({
           <ClipboardList size={20} />
           <span>Pekerjaan</span>
         </NavLink>
-        <NavLink to="/tiket" className={({ isActive }) => cn('bottom-nav__item', isActive && 'bottom-nav__item--active')}>
-          <MessageSquareText size={20} />
-          <span>Tiket</span>
+        <NavLink to="/profile" className={({ isActive }) => cn('bottom-nav__item', isActive && 'bottom-nav__item--active')}>
+          <UserCircle2 size={20} />
+          <span>Profil</span>
         </NavLink>
-        <NavLink to="/notifikasi" className={({ isActive }) => cn('bottom-nav__item', isActive && 'bottom-nav__item--active')}>
-          <span className="bottom-nav__icon">
-            <Bell size={20} />
-            {unreadCount > 0 ? <span className="bottom-nav__badge">{unreadCount > 99 ? '99+' : unreadCount}</span> : null}
-          </span>
-          <span>Notifikasi</span>
-        </NavLink>
-        <button
-          type="button"
-          className={cn('bottom-nav__item', moreOpen && 'bottom-nav__item--active')}
-          aria-expanded={moreOpen}
-          onClick={() => setMoreOpen((current) => !current)}
-        >
-          <Ellipsis size={20} />
-          <span>Lainnya</span>
-        </button>
       </nav>
-
-      {moreOpen ? (
-        <div className="more-sheet-backdrop" onClick={() => setMoreOpen(false)}>
-          <div className="more-sheet" role="dialog" aria-label="Menu lainnya" onClick={(event) => event.stopPropagation()}>
-            <NavLink to="/panduan" className="more-sheet__item">
-              <BookOpenText size={18} />
-              <span>Panduan</span>
-            </NavLink>
-            <NavLink to="/profile" className="more-sheet__item">
-              <UserCircle2 size={18} />
-              <span>Profil</span>
-            </NavLink>
-            <button type="button" className="more-sheet__item more-sheet__item--danger" onClick={onLogout}>
-              <LogOut size={18} />
-              <span>Keluar</span>
-            </button>
-          </div>
-        </div>
-      ) : null}
 
       <BannerNotification onBlockingChange={setNotificationPopupBlocking} />
 
