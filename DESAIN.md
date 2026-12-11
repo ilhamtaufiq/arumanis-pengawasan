@@ -145,4 +145,4 @@ Bentuk pill (radius besar) dengan warna pastel lembut:
 - Dashboard: KPI pink/ungu/kuning dengan sparkle, panel Kurva S agregat rencana vs realisasi (rata-rata paket saat ini, bukan data mingguan), ringkasan per kecamatan.
 - Tabel: header ungu-soft, hover pink pucat, progress bar bergaris pink–ungu dengan penanda rencana dan badge deviasi.
 - Detail: hero gradasi pink-soft, tab pill aktif ungu (Addendum dengan hitungan bila data kontrak memuatnya), slot foto filled gradasi / empty dashed.
-- Ponsel (≤980px): bottom-nav melayang (Dashboard/Pekerjaan/Tiket/Notifikasi/Lainnya), sheet Lainnya berisi Panduan/Profil/Keluar.
+- Ponsel (≤980px): bottom-nav melayang hanya 3 item: Dashboard, Pekerjaan, Profil.
