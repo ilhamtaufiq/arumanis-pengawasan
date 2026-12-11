@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { AppLayout } from '@/components/Layout'
 import { SsoEntryGate } from '@/components/SsoEntryGate'
@@ -25,10 +25,6 @@ const PekerjaanDetailPage = lazy(
 const PekerjaanPage = lazy(async () => ({ default: (await import('@/pages/PekerjaanPage')).PekerjaanPage }))
 const ProfilePage = lazy(async () => ({ default: (await import('@/pages/ProfilePage')).ProfilePage }))
 const TiketPage = lazy(async () => ({ default: (await import('@/pages/TiketPage')).TiketPage }))
-const BuatLaporanListPage = lazy(
-  async () => ({ default: (await import('@/pages/BuatLaporanListPage')).BuatLaporanListPage }),
-)
-const BuatLaporanPage = lazy(async () => ({ default: (await import('@/pages/BuatLaporanPage')).BuatLaporanPage }))
 const NotificationsPage = lazy(
   async () => ({ default: (await import('@/pages/NotificationsPage')).NotificationsPage }),
 )
@@ -54,8 +50,9 @@ export function App() {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/pekerjaan" element={<PekerjaanPage />} />
             <Route path="/pekerjaan/:pekerjaanId" element={<PekerjaanDetailPage />} />
-            <Route path="/buat-laporan" element={<BuatLaporanListPage />} />
-            <Route path="/buat-laporan/:pekerjaanId" element={<BuatLaporanPage />} />
+            {/* Fitur Buat Laporan disembunyikan; tautan lama dialihkan ke pekerjaan. */}
+            <Route path="/buat-laporan" element={<Navigate to="/pekerjaan" replace />} />
+            <Route path="/buat-laporan/:pekerjaanId" element={<BuatLaporanRedirect />} />
             <Route path="/tiket" element={<TiketPage />} />
             <Route path="/panduan" element={<GuidePage />} />
             <Route path="/profile" element={<ProfilePage />} />
@@ -138,4 +135,9 @@ function ProtectedRoute() {
       <Outlet />
     </AppLayout>
   )
+}
+
+function BuatLaporanRedirect() {
+  const { pekerjaanId } = useParams()
+  return <Navigate to={pekerjaanId ? `/pekerjaan/${pekerjaanId}` : '/pekerjaan'} replace />
 }

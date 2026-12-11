@@ -6,7 +6,6 @@ import { PendingFotoUploadBanner } from '@/components/PendingFotoUploadBanner'
 import { NotificationBell } from '@/components/NotificationBell'
 import {
   ClipboardList,
-  FileSpreadsheet,
   LayoutDashboard,
   LogOut,
   MessageSquareText,
@@ -25,7 +24,6 @@ import { LiveChatWidget } from '@/features/live-chat/LiveChatWidget'
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/pekerjaan', label: 'Pekerjaan', icon: ClipboardList },
-  { to: '/buat-laporan', label: 'Buat Laporan', icon: FileSpreadsheet },
   { to: '/tiket', label: 'Tiket', icon: MessageSquareText },
   { to: '/panduan', label: 'Panduan', icon: BookOpenText },
   { to: '/profile', label: 'Profil', icon: UserCircle2 },
@@ -34,7 +32,6 @@ const navItems = [
 const pageTitles: Record<string, string> = {
   '/': 'Dashboard',
   '/pekerjaan': 'Daftar Pekerjaan',
-  '/buat-laporan': 'Buat Laporan Mingguan',
   '/tiket': 'Tiket & Isu Lapangan',
   '/panduan': 'Panduan Pengguna',
   '/profile': 'Profil Pengguna',
@@ -46,7 +43,6 @@ function getPageTitle(pathname: string) {
   if (pageTitles[pathname]) return pageTitles[pathname]
   // detail pekerjaan
   if (pathname.startsWith('/pekerjaan/')) return 'Detail Pekerjaan'
-  if (pathname.startsWith('/buat-laporan/')) return 'Form Laporan Mingguan'
   return 'Pengawasan'
 }
 
@@ -118,6 +114,7 @@ export function AppLayout({
           </div>
           <div>
             <div className="brand-title">Arumanis</div>
+            <div className="brand-subtitle">Pengawasan Lapangan</div>
           </div>
         </div>
 
@@ -131,6 +128,8 @@ export function AppLayout({
                 end={item.to === '/'}
                 className={({ isActive }) => cn('nav-item', isActive && 'nav-item--active')}
                 onClick={handleNavClick}
+                title={!sidebarOpen ? item.label : undefined}
+                aria-label={item.label}
               >
                 <Icon size={18} />
                 <span>{item.label}</span>

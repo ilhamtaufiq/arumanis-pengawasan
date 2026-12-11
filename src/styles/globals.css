@@ -1,13 +1,13 @@
 :root {
-  --background: #F2F2F2;
+  --background: #FFF7FA;
   --foreground: #000000;
-  --main: #FFCF4D;
+  --main: #FFB7D5;
   --main-foreground: #000000;
-  --secondary: #FF9466;
+  --secondary: #C4B0F0;
   --secondary-foreground: #000000;
   --accent: #3ECF8E;
   --accent-foreground: #000000;
-  --info: #6C6CE5;
+  --info: #B9A7E8;
   --info-foreground: #000000;
   --danger: #F9B4B4;
   --danger-foreground: #000000;
@@ -15,12 +15,19 @@
   --warning-foreground: #000000;
   --success: #DFF5E3;
   --success-foreground: #000000;
-  --muted: #EFEFEF;
+  --muted: #FBEAF3;
   --muted-foreground: #8A8A8A;
   --border: #000000;
   --ring: #000000;
   --card: #ffffff;
   --card-foreground: #000000;
+  --brand-pink: #FFB7D5;
+  --brand-pink-strong: #FF8FBE;
+  --brand-purple: #674BB5;
+  --brand-purple-soft: #9B7EDE;
+  --sparkle: #FFDE59;
+  --sidebar-width: 260px;
+  --sidebar-mini-width: 92px;
   
   --border-width: 2px;
   --shadow: 4px 4px 0 #000000;
@@ -76,11 +83,11 @@ button {
 .app-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 }
 
 .app-shell--sidebar-collapsed {
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-mini-width) minmax(0, 1fr);
 }
 
 .app-shell--sidebar-collapsed .sidebar {
@@ -109,6 +116,7 @@ button {
 }
 
 .app-shell--sidebar-collapsed .brand-title,
+.app-shell--sidebar-collapsed .brand-subtitle,
 .app-shell--sidebar-collapsed .nav-item span,
 .app-shell--sidebar-collapsed .notification-bell__label,
 .app-shell--sidebar-collapsed .sidebar-user,
@@ -212,7 +220,7 @@ button {
 }
 
 .nav-item:hover {
-  background: #fffef0;
+  background: #FFF0F6;
 }
 
 .nav-item--active {
@@ -632,7 +640,7 @@ button {
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: rgba(255, 204, 0, 0.18);
+  background: rgba(255, 143, 190, 0.18);
 }
 
 .table-title {
@@ -929,7 +937,7 @@ button {
 }
 
 .ticket-card--selected {
-  background: #fff3ab;
+  background: #FFD6E8;
 }
 
 .ticket-card--static {
@@ -1257,7 +1265,7 @@ button {
 }
 
 .photo-slot-button--empty {
-  background: #fff8db;
+  background: #FFE4F0;
 }
 
 .photo-slot-stack {
@@ -1312,7 +1320,7 @@ button {
   top: 4px;
   border: 2px solid var(--border);
   border-radius: 999px;
-  background: #fff3ab;
+  background: #FFD6E8;
   padding: 1px 6px;
   font-size: 12px;
   box-shadow: var(--shadow-sm);
@@ -2250,7 +2258,7 @@ button {
 
 .ticket-body {
   padding: 14px;
-  background: #fffdf5;
+  background: #FFFBFD;
 }
 
 .comment-card {
@@ -2491,7 +2499,7 @@ button {
   border: 2px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 14px;
-  background: #fffdf5;
+  background: #FFFBFD;
   display: grid;
   gap: 10px;
 }
@@ -2889,7 +2897,7 @@ button {
 }
 
 .detail-tab-pill:hover {
-  background: #fffef0;
+  background: #FFF0F6;
 }
 
 .detail-tab-pill[aria-selected="true"] {
@@ -3476,7 +3484,7 @@ button {
 .penerima-meta-panel {
   margin-top: 8px;
   font-size: 13px;
-  background: #fffdf5;
+  background: #FFFBFD;
   padding: 8px;
 }
 
@@ -3571,7 +3579,7 @@ button {
 }
 
 .neo-surface--highlight {
-  background: #fffdf5;
+  background: #FFFBFD;
   padding: 12px;
 }
 
@@ -4270,7 +4278,7 @@ button {
 }
 
 .notification-bell__trigger--sidebar:hover {
-  background: #fffef0;
+  background: #FFF0F6;
 }
 
 .app-shell--sidebar-collapsed .notification-bell__trigger--sidebar {
