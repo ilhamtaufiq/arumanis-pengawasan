@@ -136,3 +136,13 @@ Bentuk pill (radius besar) dengan warna pastel lembut:
 - Token brand: `--brand-pink`, `--brand-pink-strong`, `--brand-purple`, `--brand-purple-soft`, `--sparkle` di `src/styles/globals.css`.
 - Sidebar bisa di-minimize menjadi rail ikon (`--sidebar-width: 260px` → `--sidebar-mini-width: 92px`); label disembunyikan, tooltip nama menu tampil, keadaan tersimpan di `localStorage` (`arumanis.sidebar-open`).
 - Halaman Pekerjaan berbentuk tabel; detail pekerjaan memiliki tab Addendum; menu/fitur Buat Laporan disembunyikan (rute lama dialihkan ke Pekerjaan).
+
+## 8. Porting Desain Preview (preview fidelity)
+
+- Login split: panel art gradasi pink→ungu, logo besar, badge fitur; kartu status SSO di sisi kanan (mobile menumpuk). Logika SSO tidak berubah.
+- Latar krem-pink berpola titik (`radial-gradient`), font Plus Jakarta Sans, JetBrains Mono untuk angka.
+- Sidebar 262px → rail 82px, tombol chevron kuning sparkle di header sidebar, kartu user ungu-soft, menu aktif ungu.
+- Dashboard: KPI pink/ungu/kuning dengan sparkle, panel Kurva S agregat rencana vs realisasi (rata-rata paket saat ini, bukan data mingguan), ringkasan per kecamatan.
+- Tabel: header ungu-soft, hover pink pucat, progress bar bergaris pink–ungu dengan penanda rencana dan badge deviasi.
+- Detail: hero gradasi pink-soft, tab pill aktif ungu (Addendum dengan hitungan bila data kontrak memuatnya), slot foto filled gradasi / empty dashed.
+- Ponsel (≤980px): bottom-nav melayang (Dashboard/Pekerjaan/Tiket/Notifikasi/Lainnya), sheet Lainnya berisi Panduan/Profil/Keluar.

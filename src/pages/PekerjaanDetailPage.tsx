@@ -549,6 +549,20 @@ export function PekerjaanDetailPage() {
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null
   }, [pekerjaan?.kontrak])
 
+  const addendumCount = useMemo(() => {
+    const kontrakList = pekerjaan?.kontrak
+    if (!Array.isArray(kontrakList)) return null
+    let total = 0
+    let known = false
+    for (const kontrak of kontrakList as Array<{ addendums?: unknown }>) {
+      if (Array.isArray(kontrak?.addendums)) {
+        known = true
+        total += kontrak.addendums.length
+      }
+    }
+    return known ? total : null
+  }, [pekerjaan?.kontrak])
+
   const progressValue = Number(
     progressEstimasiQuery.data?.data?.fisik?.latest_realisasi ?? pekerjaan?.progress_total ?? 0,
   )
@@ -1373,6 +1387,9 @@ export function PekerjaanDetailPage() {
           <h1>{pekerjaan.nama_paket}</h1>
           <div className="detail-hero-badges">
             <Badge tone={statusFotoTone(statusFoto)}>{statusFotoText(statusFoto)}</Badge>
+            {addendumCount != null && addendumCount > 0 ? (
+              <Badge tone="purple">{addendumCount} addendum</Badge>
+            ) : null}
             {pekerjaan.assignment_sources?.map((source, idx) => (
               <Badge key={`${source}-${idx}`} tone="neutral">{source}</Badge>
             ))}
@@ -1418,7 +1435,7 @@ export function PekerjaanDetailPage() {
             onClick={() => setActiveTab(tab.id)}
           >
             {tab.icon}
-            <span>{tab.label}</span>
+            <span>{tab.id === 'addendum' && addendumCount != null ? `${tab.label} (${addendumCount})` : tab.label}</span>
           </button>
         ))}
       </nav>

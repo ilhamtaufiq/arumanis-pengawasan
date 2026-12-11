@@ -3,9 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, getPekerjaanList } from '@/lib/api'
 import { getPengawasPublicPath, redirectToMainAppSignIn } from '@/lib/sso-token'
 import { formatCurrency, formatDate, formatPercent } from '@/lib/format'
-import { Badge, Button, EmptyState, ProgressFill, SectionHeader, Spinner, Surface } from '@/components/ui'
+import { AnchorButton, Badge, Button, EmptyState, SectionHeader, Spinner, Surface } from '@/components/ui'
 import { useState } from 'react'
 import { formatPekerjaanLokasi } from '@pengawas/shared/wilayah-fields'
+import { getEstimasiFisik, getEstimasiFisikDeviasi } from '@/lib/progress-estimasi-metrics'
+import { resolveFotoCount, resolveFotoStatus } from '@/lib/foto-status'
 
 export function PekerjaanPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -116,38 +118,78 @@ export function PekerjaanPage() {
           />
         ) : pekerjaan.data?.data?.length ? (
           <div className="table-wrap">
-            <table className="neo-table">
+            <table className="neo-table pekerjaan-table">
               <thead>
                 <tr>
                   <th>Paket</th>
-                  <th>Lokasi</th>
-                  <th>Pagu</th>
-                  <th>Progress</th>
-                  <th>Update</th>
+                  <th>Status</th>
+                  <th>Progress Fisik</th>
+                  <th>Pagu/Kontrak</th>
+                  <th>Foto</th>
+                  <th>Penerima</th>
+                  <th>Detail</th>
                 </tr>
               </thead>
               <tbody>
-                {pekerjaan.data.data.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <div className="table-title">
-                        <Link to={`/pekerjaan/${item.id}`}>{item.nama_paket}</Link>
-                        <div className="table-subtitle">{item.kode_rekening || '-'}</div>
-                      </div>
-                    </td>
-                    <td>{formatPekerjaanLokasi(item)}</td>
-                    <td>{formatCurrency(item.pagu ?? 0)}</td>
-                    <td>
-                      <div className="progress-inline">
-                        <div className="progress-track">
-                          <ProgressFill percent={Number(item.progress_total ?? 0)} />
+                {pekerjaan.data.data.map((item) => {
+                  const fisik = item.progress_estimasi_fisik != null ? getEstimasiFisik(item) : Number(item.progress_total ?? 0)
+                  const deviasi = getEstimasiFisikDeviasi(item)
+                  const rencana = Math.max(0, Math.min(100, fisik - deviasi))
+                  const fotoStatus = resolveFotoStatus(item)
+                  const fotoCount = resolveFotoCount(item)
+                  const fotoRequired = Number(item.foto_required_count ?? 0)
+                  return (
+                    <tr key={item.id}>
+                      <td data-label="Paket">
+                        <div className="table-title">
+                          <Link to={`/pekerjaan/${item.id}`}>{item.nama_paket}</Link>
+                          <div className="table-subtitle">
+                            {formatPekerjaanLokasi(item)} · {item.kode_rekening || '-'} · update {formatDate(item.updated_at)}
+                          </div>
                         </div>
-                        <span>{formatPercent(item.progress_total ?? 0)}</span>
-                      </div>
-                    </td>
-                    <td>{formatDate(item.updated_at)}</td>
-                  </tr>
-                ))}
+                      </td>
+                      <td data-label="Status">
+                        {item.status === 'canceled' ? (
+                          <Badge tone="danger">Dibatalkan</Badge>
+                        ) : (
+                          <Badge tone="success">Aktif</Badge>
+                        )}
+                      </td>
+                      <td data-label="Progress Fisik">
+                        <div className="progress-inline">
+                          <div className="progress-track" title={`Realisasi ${formatPercent(fisik)} · rencana ${formatPercent(rencana)}`}>
+                            <div className="progress-fill" style={{ width: `${Math.min(100, Math.max(0, fisik))}%` }} />
+                            <span className="progress-marker" style={{ left: `${rencana}%` }} aria-hidden="true" />
+                          </div>
+                          <span className="progress-value">{formatPercent(fisik)}</span>
+                        </div>
+                        {Math.abs(deviasi) > 0.01 ? (
+                          <Badge tone={deviasi < 0 ? 'danger' : 'success'}>Deviasi {formatPercent(deviasi)}</Badge>
+                        ) : null}
+                      </td>
+                      <td data-label="Pagu/Kontrak" className="table-number">{formatCurrency(item.pagu ?? 0)}</td>
+                      <td data-label="Foto">
+                        {item.foto_count == null && !fotoRequired ? (
+                          <span className="table-subtitle">—</span>
+                        ) : fotoStatus === 'selesai' ? (
+                          <Badge tone="success">{fotoCount} foto</Badge>
+                        ) : fotoStatus === 'belum_selesai' ? (
+                          <Badge tone="danger">Belum selesai{fotoRequired ? ` ${fotoCount}/${fotoRequired}` : ''}</Badge>
+                        ) : (
+                          <Badge tone="warning">Belum ada foto</Badge>
+                        )}
+                      </td>
+                      <td data-label="Penerima" className="table-number">
+                        {item.penerima_count != null ? item.penerima_count : '—'}
+                      </td>
+                      <td data-label="Detail">
+                        <AnchorButton variant="neutral" to={`/pekerjaan/${item.id}`} className="neo-button--sm">
+                          Detail
+                        </AnchorButton>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
