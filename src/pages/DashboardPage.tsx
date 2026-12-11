@@ -3,11 +3,11 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, getPekerjaanList } from '@/lib/api'
 import { getPengawasPublicPath, redirectToMainAppSignIn } from '@/lib/sso-token'
-import { formatNumber, formatPercent } from '@/lib/format'
+import { formatCurrency, formatNumber, formatPercent } from '@/lib/format'
 import { AnchorButton, Badge, Button, EmptyState, MetricCard, SectionHeader, Spinner, Surface } from '@/components/ui'
 import { resolveFotoCount, resolveFotoStatus } from '@/lib/foto-status'
 import { getEstimasiFisik, getEstimasiFisikDeviasi, getEstimasiKeuangan } from '@/lib/progress-estimasi-metrics'
-import { formatPekerjaanLokasi } from '@pengawas/shared/wilayah-fields'
+import { formatPekerjaanLokasi, getKecamatanName } from '@pengawas/shared/wilayah-fields'
 
 export function DashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -80,6 +80,31 @@ export function DashboardPage() {
   const belumSelesaiFotoCount = filteredPekerjaan.filter((item) => resolveFotoStatus(item) === 'belum_selesai').length
   const fotoBelumLengkapCount = belumAdaFotoCount + belumSelesaiFotoCount
   const deviasiCount = filteredPekerjaan.filter((item) => Math.abs(getEstimasiFisikDeviasi(item)) > 0.01).length
+
+  const avgFisik = totalPekerjaan
+    ? filteredPekerjaan.reduce((sum, item) => sum + getEstimasiFisik(item), 0) / totalPekerjaan
+    : 0
+  const avgDeviasi = totalPekerjaan
+    ? filteredPekerjaan.reduce((sum, item) => sum + getEstimasiFisikDeviasi(item), 0) / totalPekerjaan
+    : 0
+  // deviasi = realisasi - rencana, jadi rencana rata-rata = fisik - deviasi.
+  const avgRencana = Math.max(0, Math.min(100, avgFisik - avgDeviasi))
+  const totalPagu = filteredPekerjaan.reduce((sum, item) => sum + Number(item.pagu ?? 0), 0)
+
+  const kecamatanSummary = useMemo(() => {
+    const map = new Map<string, { nama: string; paket: number; pagu: number; fisik: number }>()
+    for (const item of filteredPekerjaan) {
+      const nama = getKecamatanName(item.kecamatan) || 'Tanpa kecamatan'
+      const entry = map.get(nama) ?? { nama, paket: 0, pagu: 0, fisik: 0 }
+      entry.paket += 1
+      entry.pagu += Number(item.pagu ?? 0)
+      entry.fisik += getEstimasiFisik(item)
+      map.set(nama, entry)
+    }
+    return Array.from(map.values())
+      .map((entry) => ({ ...entry, avgFisik: entry.paket ? entry.fisik / entry.paket : 0 }))
+      .sort((a, b) => b.paket - a.paket || b.pagu - a.pagu)
+  }, [filteredPekerjaan])
 
   const perhatianList = useMemo(
     () =>
@@ -194,28 +219,65 @@ export function DashboardPage() {
           </div>
         ) : (
           <>
-            <MetricCard label="Jumlah paket pekerjaan" value={formatNumber(totalPekerjaan)} hint="Paket status aktif yang diawasi" tone="info" />
+            <MetricCard label="Jumlah paket pekerjaan" value={formatNumber(totalPekerjaan)} hint={`Total pagu ${formatCurrency(totalPagu)}`} tone="pink" />
             <MetricCard
               label="Belum isi progress"
               value={formatNumber(belumProgressCount)}
               hint="Belum ada realisasi fisik estimasi"
-              tone={belumProgressCount > 0 ? 'warning' : 'success'}
+              tone="yellow"
             />
             <MetricCard
               label="Paket deviasi"
               value={formatNumber(deviasiCount)}
               hint="Ada selisih progress dan rencana"
-              tone={deviasiCount > 0 ? 'danger' : 'success'}
+              tone="purple"
             />
             <MetricCard
               label="Foto belum lengkap"
               value={formatNumber(fotoBelumLengkapCount)}
               hint={`${formatNumber(belumAdaFotoCount)} belum ada, ${formatNumber(belumSelesaiFotoCount)} belum selesai`}
-              tone={fotoBelumLengkapCount > 0 ? 'warning' : 'success'}
+              tone="pink"
             />
           </>
         )}
       </div>
+
+      {!pekerjaanQuery.isPending && !pekerjaanQuery.isError && totalPekerjaan > 0 ? (
+        <div className="content-grid">
+          <Surface className="panel kurva-panel">
+            <SectionHeader
+              title="Kurva S — Rencana vs Realisasi"
+              description="Agregat rata-rata paket yang diawasi saat ini (bukan data mingguan): garis putus-putus ungu = rencana, garis pink = realisasi fisik."
+            />
+            <KurvaSAgregat rencana={avgRencana} realisasi={avgFisik} />
+            <div className="kurva-legend">
+              <span><i className="kurva-legend__swatch kurva-legend__swatch--rencana" /> Rencana {formatPercent(avgRencana)}</span>
+              <span><i className="kurva-legend__swatch kurva-legend__swatch--realisasi" /> Realisasi {formatPercent(avgFisik)}</span>
+              <Badge tone={avgDeviasi < -0.01 ? 'danger' : 'success'}>Deviasi {formatPercent(avgDeviasi)}</Badge>
+            </div>
+          </Surface>
+
+          <Surface className="panel">
+            <SectionHeader title="Ringkasan per kecamatan" description="Agregat paket aktif yang diawasi akun ini." />
+            <div className="summary-list">
+              {kecamatanSummary.slice(0, 8).map((entry) => (
+                <div key={entry.nama} className="summary-row summary-row--wrap">
+                  <div className="summary-row-copy">
+                    <strong>{entry.nama}</strong>
+                    <span>{formatNumber(entry.paket)} paket · {formatCurrency(entry.pagu)}</span>
+                  </div>
+                  <div className="progress-inline">
+                    <div className="progress-track" title={`Rata-rata fisik: ${formatPercent(entry.avgFisik)}`}>
+                      <div className="progress-fill" style={{ width: `${Math.min(100, Math.max(0, entry.avgFisik))}%` }} />
+                    </div>
+                    <Badge tone="info">{formatPercent(entry.avgFisik)}</Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Surface>
+        </div>
+      ) : null}
 
       {perhatianList.length ? (
         <Surface className="panel">
@@ -370,5 +432,33 @@ export function DashboardPage() {
 
 
     </div>
+  )
+}
+
+/**
+ * Kurva S agregat: hanya titik akhir (rata-rata rencana/realisasi saat ini)
+ * yang berasal dari data; bentuk S di antaranya adalah interpolasi visual.
+ */
+function KurvaSAgregat({ rencana, realisasi }: { rencana: number; realisasi: number }) {
+  const W = 560
+  const H = 220
+  const PAD = 28
+  const x = (t: number) => PAD + t * (W - PAD * 2)
+  const y = (v: number) => H - PAD - (Math.max(0, Math.min(100, v)) / 100) * (H - PAD * 2)
+  const path = (end: number) =>
+    `M ${x(0)} ${y(0)} C ${x(0.35)} ${y(0)}, ${x(0.55)} ${y(end)}, ${x(1)} ${y(end)}`
+  return (
+    <svg className="kurva-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Kurva rencana ${formatPercent(rencana)} versus realisasi ${formatPercent(realisasi)}`}>
+      {[0, 25, 50, 75, 100].map((v) => (
+        <g key={v}>
+          <line x1={PAD} x2={W - PAD} y1={y(v)} y2={y(v)} className="kurva-grid" />
+          <text x={4} y={y(v) + 4} className="kurva-axis">{v}%</text>
+        </g>
+      ))}
+      <path d={path(rencana)} className="kurva-line kurva-line--rencana" fill="none" />
+      <path d={path(realisasi)} className="kurva-line kurva-line--realisasi" fill="none" />
+      <circle cx={x(1)} cy={y(rencana)} r={5} className="kurva-dot kurva-dot--rencana" />
+      <circle cx={x(1)} cy={y(realisasi)} r={5} className="kurva-dot kurva-dot--realisasi" />
+    </svg>
   )
 }

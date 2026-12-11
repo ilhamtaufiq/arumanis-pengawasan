@@ -111,7 +111,7 @@ export function Badge({
   children,
 }: {
   className?: string
-  tone?: 'neutral' | 'warning' | 'danger' | 'success' | 'info'
+  tone?: 'neutral' | 'warning' | 'danger' | 'success' | 'info' | 'pink' | 'purple' | 'yellow'
   children: ReactNode
 }) {
   return <span className={cn('neo-badge', `neo-badge--${tone}`, className)}>{children}</span>
@@ -198,7 +198,7 @@ export function StatusChip({
 }: {
   children: ReactNode
   className?: string
-  tone?: 'neutral' | 'warning' | 'danger' | 'success' | 'info'
+  tone?: 'neutral' | 'warning' | 'danger' | 'success' | 'info' | 'pink' | 'purple' | 'yellow'
 }) {
   return <span className={cn('status-chip', `status-chip--${tone}`, className)}>{children}</span>
 }
@@ -463,7 +463,7 @@ export function MetricCard({
   label: ReactNode
   value: ReactNode
   hint?: ReactNode
-  tone?: 'neutral' | 'warning' | 'danger' | 'success' | 'info'
+  tone?: 'neutral' | 'warning' | 'danger' | 'success' | 'info' | 'pink' | 'purple' | 'yellow'
 }) {
   return (
     <Surface className={cn('metric-card', `metric-card--${tone}`)}>

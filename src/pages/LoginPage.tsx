@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiError, exchangeHandoffCode, me, syncAuthToken, unwrapEntity } from '@/lib/api'
 import type { AuthUser } from '@pengawas/shared'
 import { Button, Surface } from '@/components/ui'
+import { Camera, ClipboardList, MessageSquareText, ShieldCheck } from 'lucide-react'
 import {
   getHandoffCodeFromSearch,
   getMainAppSignInUrl,
@@ -128,7 +129,7 @@ export function LoginPage() {
 
   if (selfRedirectBlocked) {
     return (
-      <div className="auth-page">
+      <AuthShell>
         <Surface className="auth-card">
           <div className="auth-eyebrow">Arumanis</div>
           <h1 className="auth-title">Konfigurasi login belum lengkap</h1>
@@ -137,13 +138,13 @@ export function LoginPage() {
             mengalihkan ke login Arumanis. Hubungi administrator.
           </p>
         </Surface>
-      </div>
+      </AuthShell>
     )
   }
 
   if (!handoffCode && !ssoToken) {
     return (
-      <div className="auth-page">
+      <AuthShell>
         <Surface className="auth-card auth-card--loading">
           <div className="auth-eyebrow">Arumanis</div>
           <div className="auth-title">Mengalihkan ke login Arumanis...</div>
@@ -151,25 +152,25 @@ export function LoginPage() {
             Panel pengawasan memakai SSO. Anda akan masuk melalui aplikasi utama Arumanis.
           </div>
         </Surface>
-      </div>
+      </AuthShell>
     )
   }
 
   if (showSyncing) {
     return (
-      <div className="auth-page">
+      <AuthShell>
         <Surface className="auth-card auth-card--loading">
           <div className="auth-eyebrow">Arumanis</div>
           <div className="auth-title">Menyinkronkan sesi SSO...</div>
           <div className="auth-description">Sedang menautkan sesi login dari Arumanis ke panel pengawasan.</div>
         </Surface>
-      </div>
+      </AuthShell>
     )
   }
 
   if (error) {
     return (
-      <div className="auth-page">
+      <AuthShell>
         <Surface className="auth-card">
           <div className="auth-eyebrow">Arumanis</div>
           <h1 className="auth-title">Gagal menyinkronkan sesi</h1>
@@ -194,7 +195,7 @@ export function LoginPage() {
             <a href={getMainAppSignInUrl(getPengawasPublicPath(from))}>Arumanis</a>.
           </p>
         </Surface>
-      </div>
+      </AuthShell>
     )
   }
 
@@ -217,4 +218,29 @@ function extractSyncedUser(result: unknown): AuthUser | null {
   }
 
   return null
+}
+/** Kerangka visual login split (panel art gradasi + kartu status SSO). */
+function AuthShell({ children }: { children: React.ReactNode }) {
+  const logoSrc = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/arumanis.png`
+  return (
+    <div className="auth-page">
+      <div className="login-wrap">
+        <section className="login-art" aria-hidden="true">
+          <img src={logoSrc} alt="" className="login-art__logo" />
+          <div className="login-art__title">Arumanis Pengawasan</div>
+          <p className="login-art__copy">
+            Panel pengawas lapangan Air Minum &amp; Sanitasi Kabupaten Cianjur — pantau paket,
+            foto GPS, progress, dan tiket dalam satu tempat.
+          </p>
+          <div className="login-art__badges">
+            <span><ClipboardList size={14} /> Paket diawasi</span>
+            <span><Camera size={14} /> Foto 0–100%</span>
+            <span><MessageSquareText size={14} /> Tiket lapangan</span>
+            <span><ShieldCheck size={14} /> SSO Arumanis</span>
+          </div>
+        </section>
+        <div className="login-main">{children}</div>
+      </div>
+    </div>
+  )
 }
