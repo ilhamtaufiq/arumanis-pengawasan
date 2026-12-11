@@ -10,7 +10,7 @@ Panduan desain ini menggabungkan tema Neubrutalism / Bold-Retro UI dengan kebutu
 - Border **hitam pekat (#000000)**, tebal **2px**, di hampir semua elemen (card, button, input, avatar).
 - **Hard shadow** (bukan soft blur): offset shadow solid berwarna hitam/gelap, contoh `box-shadow: 4px 4px 0px #000000;` — bukan `box-shadow: 0 4px 10px rgba(0,0,0,0.1)`.
 - Sudut **rounded** sedang (radius 8px - 16px) dikombinasikan dengan border tegas — kesan playful tapi terstruktur.
-- Latar belakang halaman **abu-abu terang (#F2F2F2 / #EFEFEF)**, agar card putih & berwarna menonjol (kontras tinggi).
+- Latar belakang halaman **krem pink sangat muda (#FFF7FA)**, agar card putih & berwarna menonjol (kontras tinggi).
 - Elemen terasa "menempel" satu sama lain seperti stiker/kartu fisik, bukan flat minimalis biasa.
 - Animasi ringan dan langsung, bukan halus berlebihan.
 
@@ -26,15 +26,15 @@ Panduan desain ini menggabungkan tema Neubrutalism / Bold-Retro UI dengan kebutu
 
 ```css
 :root {
-  --background: #F2F2F2;
+  --background: #FFF7FA;
   --foreground: #000000;
-  --main: #FFCF4D;
+  --main: #FFB7D5; /* pink permen kapas logo */
   --main-foreground: #000000;
-  --secondary: #FF9466;
+  --secondary: #C4B0F0; /* ungu muda arumanis */
   --secondary-foreground: #000000;
   --accent: #3ECF8E;
   --accent-foreground: #000000;
-  --info: #6C6CE5;
+  --info: #B9A7E8;
   --info-foreground: #000000;
   --danger: #F9B4B4;
   --danger-foreground: #000000;
@@ -42,7 +42,7 @@ Panduan desain ini menggabungkan tema Neubrutalism / Bold-Retro UI dengan kebutu
   --warning-foreground: #000000;
   --success: #DFF5E3;
   --success-foreground: #000000;
-  --muted: #EFEFEF;
+  --muted: #FBEAF3;
   --muted-foreground: #8A8A8A;
   --border: #000000;
   --ring: #000000;
@@ -61,7 +61,7 @@ Panduan desain ini menggabungkan tema Neubrutalism / Bold-Retro UI dengan kebutu
 ```
 
 **Aturan kontras:** 
-Setiap warna solid (kuning, oranye, biru, hijau) **selalu dipasangkan dengan teks/ikon hitam** di atasnya, bukan putih — ini ciri khas gaya neubrutalism.
+Setiap warna solid (pink, ungu, kuning sparkle #FFDE59 sebagai aksen kecil, hijau) **selalu dipasangkan dengan teks/ikon hitam** di atasnya, bukan putih — ini ciri khas gaya neubrutalism.
 
 ---
 
@@ -81,7 +81,7 @@ Setiap warna solid (kuning, oranye, biru, hijau) **selalu dipasangkan dengan tek
 - Gaya dasar: `border: 2px solid var(--border);`, `box-shadow: var(--shadow-sm);`, `border-radius: var(--radius-sm);`.
 - State Aktif/Hover: `transform: translate(4px, 4px);`, `box-shadow: none;`.
 - Teks di atas tombol solid selalu **hitam**.
-- Baris tabel / menu aktif ditandai dengan **fill kuning penuh (`--main`)**.
+- Baris tabel / menu aktif ditandai dengan **fill pink penuh (`--main`)**.
 
 ### 4.2 Card (Panel, KPI, dll)
 - Gunakan `box-shadow: var(--shadow);` dan `border-radius: var(--radius);`.
@@ -92,7 +92,7 @@ Setiap warna solid (kuning, oranye, biru, hijau) **selalu dipasangkan dengan tek
 ### 4.3 Tabel Data
 - Header kolom: teks abu kecil (`--muted-foreground`), dengan border bawah.
 - Border antar row tegas.
-- **Baris terpilih** (selected) mendapat **highlight background kuning penuh (`--main`)**.
+- **Baris terpilih** (selected) mendapat **highlight background pink penuh (`--main`)**.
 - Kolom status memakai badge.
 
 ### 4.4 Badge Status (Pill)
@@ -123,8 +123,16 @@ Bentuk pill (radius besar) dengan warna pastel lembut:
 - [ ] Semua card, button, input pakai border `2px solid #000`
 - [ ] Shadow pakai offset solid, bukan blur (`4px 4px 0 #000`)
 - [ ] Radius konsisten `8px` untuk elemen kecil, `12px - 16px` untuk kontainer besar
-- [ ] Latar belakang halaman abu-abu terang (`#F2F2F2`)
+- [ ] Latar belakang halaman krem pink muda (`#FFF7FA`), aksen pink–ungu logo Arumanis
 - [ ] Teks di atas warna aksen solid selalu **hitam**, bukan putih
-- [ ] Baris tabel/tab/menu aktif selalu ditandai dengan **fill kuning penuh**
+- [ ] Baris tabel/tab/menu aktif selalu ditandai dengan **fill pink penuh (`--main`)**
 - [ ] Badge status pakai warna pastel lembut (bukan warna solid tegas)
 - [ ] Interaksi klik (active) menggeser elemen searah shadow (translate x,y) dan menghilangkan shadow
+
+
+## 7. Catatan Redesain Arumanis (pink–ungu)
+
+- Palet mengikuti logo Arumanis Cianjur Space: pink permen kapas `#FFB7D5`/`#FF8FBE`, ungu `#674BB5`/`#9B7EDE`, kuning sparkle `#FFDE59` hanya aksen kecil.
+- Token brand: `--brand-pink`, `--brand-pink-strong`, `--brand-purple`, `--brand-purple-soft`, `--sparkle` di `src/styles/globals.css`.
+- Sidebar bisa di-minimize menjadi rail ikon (`--sidebar-width: 260px` → `--sidebar-mini-width: 92px`); label disembunyikan, tooltip nama menu tampil, keadaan tersimpan di `localStorage` (`arumanis.sidebar-open`).
+- Halaman Pekerjaan berbentuk tabel; detail pekerjaan memiliki tab Addendum; menu/fitur Buat Laporan disembunyikan (rute lama dialihkan ke Pekerjaan).
