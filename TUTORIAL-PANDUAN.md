@@ -9,8 +9,8 @@ Panduan untuk pengawas lapangan menggunakan panel pengawasan Arumanis.
 **URL:** `http://localhost:5173/pengawasan/login`
 
 1. Buka URL di browser
-2. Masukkan email: `bidangams@gmail.com`
-3. Masukkan password: `Cianjur22!`
+2. Masukkan email: (akun pengawas Anda)
+3. Masukkan password: (akun pengawas Anda)
 4. Klik **Masuk**
 
 Setelah login, Anda masuk ke **Dashboard Pengawasan**.

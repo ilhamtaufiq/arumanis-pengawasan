@@ -4,7 +4,7 @@
 
 # Arumanis Pengawasan
 
-### Panel pengawas lapangan · subpath `/pengawasan`
+### Panel pengawas lapangan · pengawasan.arumanis.cianjur.space
 
 Aplikasi ringan untuk pengawas: pantau paket yang ditugaskan, unggah foto + GPS, catat progress, kelola tiket. Berpasangan dengan [**APIAMIS**](https://github.com/ilhamtaufiq/apiamis) dan portal [**Arumanis**](https://github.com/ilhamtaufiq/arumanis).
 
@@ -14,7 +14,7 @@ Aplikasi ringan untuk pengawas: pantau paket yang ditugaskan, unggah foto + GPS,
 [![license](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge&labelColor=111111)](LICENSE)
 
 <p>
-  <a href="https://arumanis.cianjur.space/pengawasan"><strong>Production</strong></a>
+  <a href="https://pengawasan.arumanis.cianjur.space"><strong>Production</strong></a>
   ·
   <a href="USER_GUIDE.md"><strong>User guide (web)</strong></a>
   ·
@@ -23,7 +23,7 @@ Aplikasi ringan untuk pengawas: pantau paket yang ditugaskan, unggah foto + GPS,
 
 | Branch | Base path | Backend | Repo |
 |:------:|:---------:|:-------:|:----:|
-| `main` | `/pengawasan` | [apiamis](https://github.com/ilhamtaufiq/apiamis) | [arumanis-pengawasan](https://github.com/ilhamtaufiq/arumanis-pengawasan) |
+| `main` | `/` (subdomain) | [apiamis](https://github.com/ilhamtaufiq/apiamis) | [arumanis-pengawasan](https://github.com/ilhamtaufiq/arumanis-pengawasan) |
 
 </div>
 
@@ -36,15 +36,15 @@ Ini **bukan** portal admin penuh. Hanya pekerjaan yang ditugaskan ke akun pengaw
 ```text
   Portal Arumanis ──SSO / deep-link──►  /pengawasan  (repo ini)
                                               │
-                     httpOnly cookie + BFF    │
+                     httpOnly cookie, browser→APIAMIS langsung    │
                                               ▼
-                                         APIAMIS (Laravel)
+                                         APIAMIS (Rust/Axum)
 ```
 
 | Tanggung jawab | Web panel ini | APIAMIS |
 |----------------|:-------------:|:-------:|
 | UI dashboard pengawas | ya | — |
-| Auth proxy & cookie | BFF | token & validasi |
+| Sesi cookie httpOnly | memakai | menerbitkan & validasi |
 | Business rules / RBAC | — | ya |
 | Persistensi data | — | ya |
 
