@@ -487,10 +487,11 @@ export function createApiClient(config: ApiClientConfig) {
       return unwrapEntity<KontrakAddendum>(payload)
     },
 
-    async createKontrakAddendum(kontrakId: number | string, formData: FormData) {
+    async createKontrakAddendum(kontrakId: number | string, data: Record<string, unknown>) {
       const payload = await requestApi<ApiEnvelope<KontrakAddendum>>(`/kontrak/${kontrakId}/addendums`, {
         method: 'POST',
-        body: formData,
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' },
       })
 
       return unwrapEntity<KontrakAddendum>(payload)

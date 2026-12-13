@@ -42,44 +42,31 @@ export type AddendumAttachmentInput = {
   tanggal: string
 }
 
-export function buildKontrakAddendumFormData(
+/**
+ * Payload JSON untuk POST /kontrak/{id}/addendums. Backend menerima JSON
+ * (bukan multipart): nomor/tanggal lampiran dikirim sebagai objek
+ * attachment_nomor/attachment_tanggal, sedangkan berkas lampiran diunggah
+ * terpisah lewat POST /kontrak-addendums/{id}/upload setelah draft dibuat.
+ */
+export function buildKontrakAddendumPayload(
   payload: KontrakAddendumPayload,
   attachments: Partial<Record<KontrakAddendumAttachmentType, AddendumAttachmentInput>>,
 ) {
-  const formData = new FormData()
-
-  formData.append('addendum_ke', String(payload.addendum_ke))
-  formData.append('tanggal_addendum', payload.tanggal_addendum)
-  formData.append('jenis_addendum', payload.jenis_addendum)
-  if (payload.nomor_addendum) formData.append('nomor_addendum', payload.nomor_addendum)
-
-  if (payload.alasan) formData.append('alasan', payload.alasan)
-  if (payload.deskripsi_perubahan) formData.append('deskripsi_perubahan', payload.deskripsi_perubahan)
-  if (payload.nilai_kontrak_sebelum != null) {
-    formData.append('nilai_kontrak_sebelum', String(payload.nilai_kontrak_sebelum))
-  }
-  if (payload.nilai_kontrak_sesudah != null) {
-    formData.append('nilai_kontrak_sesudah', String(payload.nilai_kontrak_sesudah))
-  }
-  if (payload.tgl_selesai_sebelum) formData.append('tgl_selesai_sebelum', payload.tgl_selesai_sebelum)
-  if (payload.tgl_selesai_sesudah) formData.append('tgl_selesai_sesudah', payload.tgl_selesai_sesudah)
-
-  for (const [type, input] of Object.entries(attachments) as Array<[KontrakAddendumAttachmentType, AddendumAttachmentInput]>) {
-    if (input?.file) {
-      formData.append(`attachments[${type}]`, input.file)
-    }
+  const attachment_nomor: Record<string, string> = {}
+  const attachment_tanggal: Record<string, string> = {}
+  for (const [type, input] of Object.entries(attachments) as Array<
+    [KontrakAddendumAttachmentType, AddendumAttachmentInput]
+  >) {
     // Kirim nomor dan tanggal berkas walaupun filenya belum diunggah, agar backend tahu sequence nomornya
-    if (input?.nomor) {
-      formData.append(`attachment_nomor[${type}]`, input.nomor)
-    }
-    if (input?.tanggal) {
-      formData.append(`attachment_tanggal[${type}]`, input.tanggal)
-    }
+    if (input?.nomor) attachment_nomor[type] = input.nomor
+    if (input?.tanggal) attachment_tanggal[type] = input.tanggal
   }
-
-  return formData
+  return {
+    ...payload,
+    ...(Object.keys(attachment_nomor).length ? { attachment_nomor } : {}),
+    ...(Object.keys(attachment_tanggal).length ? { attachment_tanggal } : {}),
+  }
 }
-
 export function getMissingAttachmentLabels(
   attachments: Partial<Record<KontrakAddendumAttachmentType, File | null | undefined>>,
 ) {

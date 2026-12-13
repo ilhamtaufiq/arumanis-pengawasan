@@ -15,7 +15,7 @@ import {
 } from '@/lib/api'
 import {
   AddendumAttachmentInput,
-  buildKontrakAddendumFormData,
+  buildKontrakAddendumPayload,
   ADDENDUM_REGISTER_GAP_HEADLINE,
   getAddendumMissingAttachmentLabels,
   getRegisterGapStatusLines,
@@ -199,12 +199,35 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
       }
 
       // Lampiran boleh belum lengkap — simpan draft dulu, lengkapi bertahap.
-      // Wajib penuh baru saat submit (di-backend ensureRequiredAttachmentsExist).
-      const formData = buildKontrakAddendumFormData(form, attachments)
-      return createKontrakAddendum(kontrak.id, formData)
+      // Wajib penuh baru saat submit. Backend store menerima JSON, jadi
+      // draft dibuat dulu lalu berkas lampiran yang dipilih diunggah satu
+      // per satu lewat endpoint upload.
+      const draft = await createKontrakAddendum(
+        kontrak.id,
+        buildKontrakAddendumPayload(form, attachments),
+      )
+      const gagal: string[] = []
+      for (const [type, input] of Object.entries(attachments) as Array<
+        [KontrakAddendumAttachmentType, AddendumAttachmentInput]
+      >) {
+        if (!input?.file) continue
+        try {
+          await uploadKontrakAddendum(draft.id, type, input.file, {
+            nomor: input.nomor || undefined,
+            tanggal: input.tanggal || undefined,
+          })
+        } catch {
+          gagal.push(KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type])
+        }
+      }
+      return { draft, gagal }
     },
-    onSuccess: () => {
-      setActionMessage('Pengajuan addendum berhasil disimpan sebagai draft.')
+    onSuccess: ({ gagal }) => {
+      setActionMessage(
+        gagal.length
+          ? `Draft tersimpan, tetapi lampiran berikut gagal diunggah: ${gagal.join(', ')}. Unggah ulang dari daftar addendum.`
+          : 'Pengajuan addendum berhasil disimpan sebagai draft.',
+      )
       setFormError(null)
       setFormOpen(false)
       setAttachments(emptyAttachments())
