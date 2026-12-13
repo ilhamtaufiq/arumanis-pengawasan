@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import {
-  buildKontrakAddendumFormData,
+  buildKontrakAddendumPayload,
   getAddendumMissingAttachmentLabels,
   getMissingAttachmentLabels,
   isAddendumIncomplete,
 } from '../src/lib/kontrak-addendum'
 
 describe('kontrak addendum helpers', () => {
-  test('buildKontrakAddendumFormData appends payload and typed attachments', () => {
+  test('buildKontrakAddendumPayload builds JSON payload with attachment numbers', () => {
     const file = new File(['pdf'], 'surat.pdf', { type: 'application/pdf' })
-    const formData = buildKontrakAddendumFormData(
+    const payload = buildKontrakAddendumPayload(
       {
         addendum_ke: 2,
         tanggal_addendum: '2026-06-27',
@@ -25,9 +25,11 @@ describe('kontrak addendum helpers', () => {
       },
     )
 
-    expect(formData.get('addendum_ke')).toBe('2')
-    expect(formData.get('jenis_addendum')).toBe('waktu')
-    expect(formData.get('attachments[surat_permohonan_pembahasan]')).toBeInstanceOf(File)
+    expect(payload.addendum_ke).toBe(2)
+    expect(payload.jenis_addendum).toBe('waktu')
+    // Berkas tidak ikut payload JSON; diunggah terpisah setelah draft dibuat.
+    expect(payload.attachment_nomor).toEqual({ surat_permohonan_pembahasan: '001' })
+    expect(payload.attachment_tanggal).toEqual({ surat_permohonan_pembahasan: '2026-06-27' })
   })
 
   test('getMissingAttachmentLabels lists required documents that are not uploaded', () => {
