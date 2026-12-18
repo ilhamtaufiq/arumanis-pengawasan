@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, ChevronDown, ExternalLink, FileText, Send, Trash2, Upload, Wand2 } from 'lucide-react'
 import {
+  cancelAddendumNumberReservations,
   createKontrakAddendum,
   formatApiError,
   generateAddendumNumbers,
@@ -15,17 +16,29 @@ import {
 } from '@/lib/api'
 import {
   AddendumAttachmentInput,
+  buildKontrakAddendumEditPayload,
   buildKontrakAddendumPayload,
   ADDENDUM_REGISTER_GAP_HEADLINE,
+  ADDENDUM_STATUS_TONES,
+  canEditAddendum,
+  canSubmitAddendum,
+  getAddendumChecklist,
   getAddendumMissingAttachmentLabels,
+  getAddendumStatusLabel,
+  getAddendumSubmitBlockers,
+  getExpectedNilaiSebelum,
+  getHariDelta,
+  getNilaiDelta,
   getRegisterGapStatusLines,
+  getUploadedAttachmentTypes,
   isAddendumIncomplete,
+  isAddendumReadyToSubmit,
   KONTRAK_ADDENDUM_ATTACHMENT_TYPES,
   KONTRAK_ADDENDUM_JENIS_OPTIONS,
+  validateAddendumForm,
 } from '@/lib/kontrak-addendum'
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
 import type {
-  DocumentRegister,
   KontrakAddendum,
   KontrakAddendumAttachmentType,
   KontrakAddendumJenis,
@@ -52,26 +65,36 @@ type KontrakAddendumTabProps = {
   kontrakId?: number | null
 }
 
-function formatRupiah(value: number) {
+function formatRupiah(value: number | null | undefined) {
   return value ? formatNumber(value) : ''
 }
 
-function parseRupiah(raw: string) {
+function parseRupiah(raw: string): number | null {
   const digits = raw.replace(/[^\d]/g, '')
-  return digits ? Number(digits) : 0
+  return digits ? Number(digits) : null
 }
 
-const statusTone: Record<string, 'neutral' | 'info' | 'success' | 'danger' | 'warning'> = {
-  utama: 'neutral',
-  draft: 'neutral',
-  diajukan: 'info',
-  diproses: 'warning',
-  disetujui: 'success',
-  ditolak: 'danger',
+/** Nilai kosong tampil —, bukan Rp0. */
+function formatNilai(value: number | null | undefined) {
+  return value == null ? '—' : formatCurrency(value)
 }
 
-function canSubmitAddendum(addendum: KontrakAddendum) {
-  return addendum.can_submit ?? ['draft', 'ditolak'].includes(addendum.status)
+function formatTanggal(value: string | null | undefined) {
+  return value ? formatDate(value) : '—'
+}
+
+function formatDeltaNilai(sebelum: number | null | undefined, sesudah: number | null | undefined) {
+  const delta = getNilaiDelta(sebelum, sesudah)
+  if (delta == null) return null
+  if (delta === 0) return 'Nilai tidak berubah'
+  return `${delta > 0 ? '+' : '−'}${formatCurrency(Math.abs(delta))}`
+}
+
+function formatDeltaHari(sebelum: string | null | undefined, sesudah: string | null | undefined) {
+  const delta = getHariDelta(sebelum, sesudah)
+  if (delta == null) return null
+  if (delta === 0) return 'Jadwal tidak berubah'
+  return `${delta > 0 ? '+' : '−'}${Math.abs(delta)} hari`
 }
 
 function buildDefaultForm(kontrak: {
@@ -87,7 +110,8 @@ function buildDefaultForm(kontrak: {
     .sort((a, b) => b.addendum_ke - a.addendum_ke)[0]
 
   const nextAddendumKe = (addendums.reduce((max, item) => Math.max(max, item.addendum_ke), 0) || 0) + 1
-  const defaultNilai = latestApproved?.nilai_kontrak_sesudah ?? kontrak.nilai_kontrak_berjalan ?? kontrak.nilai_kontrak ?? 0
+  // Nilai default dari nilai berjalan/kontrak, bukan 0; kosong tetap kosong.
+  const defaultNilai = latestApproved?.nilai_kontrak_sesudah ?? kontrak.nilai_kontrak_berjalan ?? kontrak.nilai_kontrak ?? null
   const defaultTglSelesai = latestApproved?.tgl_selesai_sesudah ?? kontrak.tgl_selesai_berjalan ?? kontrak.tgl_selesai ?? ''
 
   return {
@@ -164,6 +188,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
   const [editingId, setEditingId] = useState<number | null>(null)
   const [attachments, setAttachments] = useState(emptyAttachments())
   const [generatedNumbers, setGeneratedNumbers] = useState<string[]>([])
+  const [generatedLedgerIds, setGeneratedLedgerIds] = useState<number[]>([])
   const [generateError, setGenerateError] = useState<string | null>(null)
   const [expandedNumbersId, setExpandedNumbersId] = useState<string | null>(null)
   const [uploadTargetId, setUploadTargetId] = useState<number | null>(null)
@@ -216,8 +241,10 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
             nomor: input.nomor || undefined,
             tanggal: input.tanggal || undefined,
           })
-        } catch {
-          gagal.push(KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type])
+        } catch (error) {
+          gagal.push(
+            `${KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}: ${formatApiError(error, 'gagal diunggah')}`,
+          )
         }
       }
       return { draft, gagal }
@@ -225,11 +252,13 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
     onSuccess: ({ gagal }) => {
       setActionMessage(
         gagal.length
-          ? `Draft tersimpan, tetapi lampiran berikut gagal diunggah: ${gagal.join(', ')}. Unggah ulang dari daftar addendum.`
+          ? `Draft tersimpan, tetapi lampiran berikut gagal diunggah — ${gagal.join('; ')}. Unggah ulang dari daftar addendum.`
           : 'Pengajuan addendum berhasil disimpan sebagai draft.',
       )
       setFormError(null)
       setFormOpen(false)
+      setGeneratedNumbers([])
+      setGeneratedLedgerIds([])
       setAttachments(emptyAttachments())
       if (kontrak) setForm(buildDefaultForm(kontrak))
       invalidate()
@@ -243,25 +272,44 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
         throw new Error('Data addendum belum siap.')
       }
 
-      const { addendum_ke, tanggal_addendum, jenis_addendum, alasan, deskripsi_perubahan, nomor_addendum, nilai_kontrak_sebelum, nilai_kontrak_sesudah, tgl_selesai_sebelum, tgl_selesai_sesudah } = form
-      return updateKontrakAddendum(editingId, {
-        addendum_ke,
-        tanggal_addendum,
-        jenis_addendum,
-        alasan,
-        deskripsi_perubahan,
-        nomor_addendum,
-        nilai_kontrak_sebelum,
-        nilai_kontrak_sesudah,
-        tgl_selesai_sebelum,
-        tgl_selesai_sesudah,
-      })
+      const editing = addendums.find((item) => item.id === editingId)
+      // Kirim kembali nomor lampiran tersimpan (digabung isian form) supaya
+      // edit tidak menghapus attachment_nomors; berkas baru diunggah terpisah.
+      const updated = await updateKontrakAddendum(
+        editingId,
+        buildKontrakAddendumEditPayload(form, attachments, editing?.attachment_nomors),
+      )
+      const gagal: string[] = []
+      for (const [type, input] of Object.entries(attachments) as Array<
+        [KontrakAddendumAttachmentType, AddendumAttachmentInput]
+      >) {
+        if (!input?.file) continue
+        try {
+          await uploadKontrakAddendum(editingId, type, input.file, {
+            nomor: input.nomor || undefined,
+            tanggal: input.tanggal || undefined,
+          })
+        } catch (error) {
+          gagal.push(
+            `${KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}: ${formatApiError(error, 'gagal diunggah')}`,
+          )
+        }
+      }
+      return { updated, gagal, wasRejected: editing?.status === 'ditolak' }
     },
-    onSuccess: () => {
-      setActionMessage('Perbaikan addendum berhasil disimpan.')
+    onSuccess: ({ gagal, wasRejected }) => {
+      setActionMessage(
+        gagal.length
+          ? `Perbaikan tersimpan, tetapi lampiran berikut gagal diunggah — ${gagal.join('; ')}. Unggah ulang dari daftar addendum.`
+          : wasRejected
+            ? 'Perbaikan tersimpan dan addendum kembali menjadi draft. Lengkapi checklist lalu ajukan kembali.'
+            : 'Perbaikan addendum berhasil disimpan.',
+      )
       setFormError(null)
       setFormOpen(false)
       setEditingId(null)
+      setGeneratedNumbers([])
+      setGeneratedLedgerIds([])
       setAttachments(emptyAttachments())
       if (kontrak) setForm(buildDefaultForm(kontrak))
       invalidate()
@@ -309,10 +357,33 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
     onError: (error) => setFormError(formatApiError(error, 'Gagal mengunggah dokumen.')),
   })
 
-  // Jumlah nomor = 1 nomor addendum + 8 lampiran wajib.
+  // Reservasi nomor generate yang belum tertaut draft harus dibatalkan saat
+  // form dibatalkan/ditutup atau generate diulang, supaya nomor tidak terbakar.
+  const cancelGeneratedReservation = async () => {
+    if (!kontrak || (generatedLedgerIds.length === 0 && generatedNumbers.length === 0)) return
+    try {
+      await cancelAddendumNumberReservations(kontrak.id, {
+        ledger_ids: generatedLedgerIds,
+        numbers: generatedNumbers,
+      })
+    } catch {
+      // Best effort: draft belum tersimpan, kegagalan batal tidak memblokir UI.
+    }
+    setGeneratedNumbers([])
+    setGeneratedLedgerIds([])
+  }
+
+  const closeForm = () => {
+    void cancelGeneratedReservation()
+    setFormOpen(false)
+    setEditingId(null)
+  }
+
+  // Jumlah nomor = 1 nomor addendum + 9 lampiran wajib.
   const generateMutation = useMutation({
     mutationFn: async () => {
       if (!kontrak) throw new Error('Data kontrak belum siap.')
+      await cancelGeneratedReservation()
       const tanggal = form?.tanggal_addendum || new Date().toISOString().slice(0, 10)
       return generateAddendumNumbers(kontrak.id, {
         tanggal,
@@ -321,10 +392,11 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
     },
     onSuccess: (result) => {
       setGeneratedNumbers(result.numbers)
+      setGeneratedLedgerIds(result.ledger_ids ?? [])
       setGenerateError(null)
-      setActionMessage('Nomor berhasil di-generate. Lengkapi scan berkas lalu simpan draft.')
+      setActionMessage('Nomor berhasil dibuat. Lengkapi berkas lalu simpan draft.')
     },
-    onError: (error) => setGenerateError(formatApiError(error, 'Gagal generate nomor.')),
+    onError: (error) => setGenerateError(formatApiError(error, 'Gagal membuat nomor.')),
   })
 
   // Isi otomatis nomor_addendum + field nomor tiap lampiran dari hasil generate.
@@ -347,6 +419,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
 
   const openForm = (gap?: KontrakAddendumRegisterGap) => {
     if (!kontrak) return
+    void cancelGeneratedReservation()
     const baseForm = buildDefaultForm(kontrak)
 
     setForm(
@@ -355,9 +428,9 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
             ...baseForm,
             nomor_addendum: gap.nomor_register,
             tanggal_addendum: gap.tanggal_register || baseForm.tanggal_addendum,
-            // Prefill nilai dari register bila ada (rekomendasi #2).
-            nilai_kontrak_sebelum: baseForm.nilai_kontrak_sebelum ?? 0,
-            nilai_kontrak_sesudah: gap.nilai ?? baseForm.nilai_kontrak_sesudah ?? 0,
+            // Prefill nilai dari register bila ada; sebelum dari nilai berjalan.
+            nilai_kontrak_sebelum: baseForm.nilai_kontrak_sebelum ?? null,
+            nilai_kontrak_sesudah: gap.nilai ?? baseForm.nilai_kontrak_sesudah ?? null,
             alasan: gap.description
               ? `${gap.description} — Pelengkapan data addendum untuk register nomor ${gap.nomor_register}.`
               : `Pelengkapan data addendum untuk register nomor ${gap.nomor_register}.`,
@@ -367,12 +440,15 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
     )
     setAttachments(emptyAttachments())
     setGeneratedNumbers([])
+    setGeneratedLedgerIds([])
+    setEditingId(null)
     setGenerateError(null)
     setFormError(null)
     setFormOpen(true)
   }
 
   const openEdit = (addendum: KontrakAddendum) => {
+    void cancelGeneratedReservation()
     setEditingId(addendum.id)
     setForm({
       addendum_ke: addendum.addendum_ke,
@@ -381,14 +457,44 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
       jenis_addendum: addendum.jenis_addendum,
       alasan: addendum.alasan ?? '',
       deskripsi_perubahan: addendum.deskripsi_perubahan ?? '',
-      nilai_kontrak_sebelum: addendum.nilai_kontrak_sebelum ?? 0,
-      nilai_kontrak_sesudah: addendum.nilai_kontrak_sesudah ?? 0,
+      nilai_kontrak_sebelum: addendum.nilai_kontrak_sebelum ?? null,
+      nilai_kontrak_sesudah: addendum.nilai_kontrak_sesudah ?? null,
       tgl_selesai_sebelum: addendum.tgl_selesai_sebelum ?? '',
       tgl_selesai_sesudah: addendum.tgl_selesai_sesudah ?? '',
     })
-    setAttachments(emptyAttachments())
+    // Nomor/tanggal lampiran tersimpan ditampilkan kembali di form edit.
+    const prefilled = emptyAttachments()
+    for (const type of Object.keys(KONTRAK_ADDENDUM_ATTACHMENT_TYPES) as KontrakAddendumAttachmentType[]) {
+      const existing = addendum.attachment_nomors?.[type]
+      if (existing) {
+        prefilled[type] = { file: null, nomor: existing.nomor ?? '', tanggal: existing.tanggal ?? '' }
+      }
+    }
+    setAttachments(prefilled)
+    setGeneratedNumbers([])
+    setGeneratedLedgerIds([])
+    setGenerateError(null)
     setFormError(null)
     setFormOpen(true)
+  }
+
+  const handleFormSubmit = () => {
+    if (!form || !kontrak) return
+    const errors = validateAddendumForm(form, {
+      existingAddendums: addendums,
+      editingId,
+      expectedNilaiSebelum: getExpectedNilaiSebelum(kontrak, form.addendum_ke, editingId),
+    })
+    if (errors.length > 0) {
+      setFormError(errors.join('\n'))
+      return
+    }
+    setFormError(null)
+    if (editingId) {
+      updateMutation.mutate()
+    } else {
+      createMutation.mutate()
+    }
   }
 
   if (!kontrakId) {
@@ -415,8 +521,14 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
 
   const draftCount = addendums.filter((item) => item.status === 'draft').length
   const submittedCount = addendums.filter((item) => item.status === 'diajukan').length
+  const processedCount = addendums.filter((item) => item.status === 'diproses').length
+  const rejectedCount = addendums.filter((item) => item.status === 'ditolak').length
+  const editingAddendum = editingId ? addendums.find((item) => item.id === editingId) : undefined
+  const editingUploadedTypes = editingAddendum ? getUploadedAttachmentTypes(editingAddendum) : null
+  const formPending = createMutation.isPending || updateMutation.isPending
   const incompleteAddendums = addendums.filter(isAddendumIncomplete)
-  const hasIncompleteItems = registerGaps.length > 0 || incompleteAddendums.length > 0
+  const hasIncompleteItems =
+    registerGaps.length > 0 || incompleteAddendums.length > 0 || Boolean(processedAddendum)
 
   return (
     <div className="stack stack--compact">
@@ -425,13 +537,19 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
           Versi: <strong>{formatDate(kontrak.tgl_spk)}</strong>
         </StatusChip>
         <StatusChip>
-          Nilai berjalan: <strong>{formatCurrency(kontrak.nilai_kontrak_berjalan ?? kontrak.nilai_kontrak)}</strong>
+          Nilai berjalan: <strong>{formatNilai(kontrak.nilai_kontrak_berjalan ?? kontrak.nilai_kontrak)}</strong>
         </StatusChip>
         <StatusChip>
           Draft: <strong>{draftCount}</strong>
         </StatusChip>
         <StatusChip>
           Diajukan: <strong>{submittedCount}</strong>
+        </StatusChip>
+        <StatusChip>
+          Diproses: <strong>{processedCount}</strong>
+        </StatusChip>
+        <StatusChip>
+          Ditolak: <strong>{rejectedCount}</strong>
         </StatusChip>
       </div>
 
@@ -442,7 +560,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
       ) : null}
 
       {formError ? (
-        <div className="form-error" role="alert">
+        <div className="form-error" role="alert" style={{ whiteSpace: 'pre-line' }}>
           {formError}
         </div>
       ) : null}
@@ -511,7 +629,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                         {addendum.nomor_addendum ? ` — ${addendum.nomor_addendum}` : ''}
                       </div>
                       <div className="output-meta">
-                        Status {addendum.status} · {formatDate(addendum.tanggal_addendum)}
+                        Status {getAddendumStatusLabel(addendum.status)} · {formatDate(addendum.tanggal_addendum)}
                       </div>
                     </div>
                     <Badge tone="warning">Lampiran belum lengkap</Badge>
@@ -529,9 +647,11 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                       Addendum ke-{processedAddendum.addendum_ke}
                       {processedAddendum.nomor_addendum ? ` — ${processedAddendum.nomor_addendum}` : ''}
                     </div>
-                    <div className="output-meta">Diproses admin · unggah dokumen wajib berikut</div>
+                    <div className="output-meta">
+                      Sedang diproses admin. Data dan lampiran terkunci selama diproses.
+                    </div>
                   </div>
-                  <Badge tone="warning">Di Proses</Badge>
+                  <Badge tone="warning">{getAddendumStatusLabel(processedAddendum.status)}</Badge>
                 </div>
                 <div className="stack stack--compact">
                   {docRegisters.length === 0 ? (
@@ -545,25 +665,6 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                             Nomor: {register.nomor} · {formatDate(register.tanggal)}
                           </div>
                         </div>
-                        <label className="neo-button neo-button--neutral neo-button--sm">
-                          <Upload size={14} />
-                          <span>Upload</span>
-                          <input
-                            type="file"
-                            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
-                            style={{ display: 'none' }}
-                            onChange={(event) => {
-                              const file = event.target.files?.[0]
-                              if (file && register.attachment_type) {
-                                uploadMutation.mutate({
-                                  addendumId: processedAddendum.id,
-                                  type: register.attachment_type,
-                                  file,
-                                })
-                              }
-                            }}
-                          />
-                        </label>
                       </div>
                     ))
                   )}
@@ -578,22 +679,22 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
         <div className="detail-tab-header">
           <div className="detail-tab-header-left">
             <h2>Ringkasan kontrak</h2>
-            <p>Baseline kontrak dan nilai berjalan setelah addendum disetujui</p>
+            <p>Nilai awal kontrak dan nilai berjalan setelah addendum disetujui</p>
           </div>
         </div>
 
         <div className="detail-grid detail-grid--auto">
           <DetailRow label="SPK / Paket" value={kontrak.spk || kontrak.kode_paket || '-'} />
           <DetailRow label="Penyedia" value={kontrak.penyedia?.nama || '-'} />
-          <DetailRow label="Nilai kontrak awal" value={formatCurrency(kontrak.nilai_kontrak)} />
+          <DetailRow label="Nilai kontrak awal" value={formatNilai(kontrak.nilai_kontrak)} />
           <DetailRow
             label="Nilai kontrak berjalan"
-            value={formatCurrency(kontrak.nilai_kontrak_berjalan ?? kontrak.nilai_kontrak)}
+            value={formatNilai(kontrak.nilai_kontrak_berjalan ?? kontrak.nilai_kontrak)}
           />
-          <DetailRow label="Tgl. selesai awal" value={formatDate(kontrak.tgl_selesai)} />
+          <DetailRow label="Tgl. selesai awal" value={formatTanggal(kontrak.tgl_selesai)} />
           <DetailRow
             label="Tgl. selesai berjalan"
-            value={formatDate(kontrak.tgl_selesai_berjalan ?? kontrak.tgl_selesai)}
+            value={formatTanggal(kontrak.tgl_selesai_berjalan ?? kontrak.tgl_selesai)}
           />
         </div>
       </div>
@@ -660,16 +761,33 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                 const missingTypes = (Object.keys(KONTRAK_ADDENDUM_ATTACHMENT_TYPES) as KontrakAddendumAttachmentType[])
                   .filter((type) => !(addendum?.attachments ?? []).some((a) => a.document_type === type))
 
+                const submitBlockers = addendum ? getAddendumSubmitBlockers(addendum) : []
+                const readyToSubmit = addendum ? isAddendumReadyToSubmit(addendum) : false
+                const deltaNilai = addendum
+                  ? formatDeltaNilai(addendum.nilai_kontrak_sebelum, addendum.nilai_kontrak_sesudah)
+                  : null
+                const deltaHari = addendum
+                  ? formatDeltaHari(addendum.tgl_selesai_sebelum, addendum.tgl_selesai_sesudah)
+                  : null
+
                 return (
                   <>
                     <tr key={versionKey}>
                     <td>{version.label}</td>
-                    <td>{version.nomor || '-'}</td>
-                    <td>{formatDate(version.tanggal)}</td>
-                    <td>{formatCurrency(version.nilai_kontrak)}</td>
-                    <td>{formatDate(version.tgl_selesai)}</td>
+                    <td>{version.nomor || '—'}</td>
+                    <td>{formatTanggal(version.tanggal)}</td>
                     <td>
-                      <Badge tone={statusTone[version.status] || 'neutral'}>{version.status}</Badge>
+                      {formatNilai(version.nilai_kontrak)}
+                      {deltaNilai ? <div className="hint-text">{deltaNilai}</div> : null}
+                    </td>
+                    <td>
+                      {formatTanggal(version.tgl_selesai)}
+                      {deltaHari ? <div className="hint-text">{deltaHari}</div> : null}
+                    </td>
+                    <td>
+                      <Badge tone={ADDENDUM_STATUS_TONES[version.status] || 'neutral'}>
+                        {version.status === 'utama' ? 'Kontrak Utama' : getAddendumStatusLabel(version.status)}
+                      </Badge>
                     </td>
                     <td>
                       <div className="detail-inline-controls">
@@ -678,6 +796,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                             type="button"
                             className="neo-chip"
                             aria-expanded={expandedNumbersId === versionKey}
+                            aria-label={`Lihat nomor dokumen ${version.label}`}
                             title="Lihat nomor dokumen"
                             onClick={() =>
                               setExpandedNumbersId((current) => (current === versionKey ? null : versionKey))
@@ -697,6 +816,13 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                             type="button"
                             variant="neutral"
                             size="sm"
+                            disabled={!readyToSubmit || submitMutation.isPending}
+                            title={
+                              readyToSubmit
+                                ? 'Ajukan addendum ke admin'
+                                : `Belum dapat diajukan: ${submitBlockers.join('; ')}`
+                            }
+                            aria-label={`Ajukan ${version.label}`}
                             isLoading={submitMutation.isPending && submitMutation.variables === addendum.id}
                             onClick={() => submitMutation.mutate(addendum.id)}
                           >
@@ -706,25 +832,28 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                         ) : addendum?.attachments?.length ? (
                           <span className="hint-text">{addendum.attachments.length} lampiran</span>
                         ) : (
-                          <span className="hint-text">-</span>
+                          <span className="hint-text">—</span>
                         )}
-                        {addendum?.status === 'ditolak' && (
+                        {addendum && canEditAddendum(addendum) && (
                           <Button
                             type="button"
                             variant="neutral"
                             size="sm"
+                            disabled={updateMutation.isPending || deleteMutation.isPending}
+                            aria-label={`${addendum.status === 'ditolak' ? 'Perbaiki' : 'Edit'} ${version.label}`}
                             onClick={() => openEdit(addendum)}
                           >
                             <FileText size={14} />
-                            Perbaiki
+                            {addendum.status === 'ditolak' ? 'Perbaiki' : 'Edit'}
                           </Button>
                         )}
-                        {addendum && missingTypes.length > 0 && (
+                        {addendum && canEditAddendum(addendum) && missingTypes.length > 0 && (
                           <Button
                             type="button"
                             variant="neutral"
                             size="sm"
                             aria-expanded={uploadTargetId === addendum.id}
+                            aria-label={`Lengkapi dokumen ${version.label}`}
                             onClick={() =>
                               setUploadTargetId((current) => (current === addendum.id ? null : addendum.id))
                             }
@@ -733,14 +862,16 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                             Lengkapi dokumen ({missingTypes.length})
                           </Button>
                         )}
-                        {addendum && addendum.status !== 'disetujui' && (
+                        {addendum && canEditAddendum(addendum) && (
                           <Button
                             type="button"
                             variant="danger"
                             size="sm"
+                            disabled={deleteMutation.isPending}
+                            aria-label={`Hapus ${version.label}`}
                             isLoading={deleteMutation.isPending && deleteMutation.variables === addendum.id}
                             onClick={() => {
-                              if (window.confirm('Yakin ingin menghapus pengajuan addendum ini? Data lampiran dan draft akan hilang.')) {
+                              if (window.confirm(`Yakin ingin menghapus draft Addendum ke-${addendum.addendum_ke}? Data lampiran dan draft akan hilang.`)) {
                                 deleteMutation.mutate(addendum.id)
                               }
                             }}
@@ -750,6 +881,11 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                           </Button>
                         )}
                       </div>
+                      {addendum && canSubmitAddendum(addendum) && submitBlockers.length > 0 ? (
+                        <p className="hint-text">
+                          Belum dapat diajukan: {submitBlockers.join('; ')}.
+                        </p>
+                      ) : null}
                     </td>
                   </tr>
                   {expandedNumbersId === versionKey && numberedAttachments.length > 0 && (
@@ -766,12 +902,13 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                       </td>
                     </tr>
                   )}
-                  {uploadTargetId === addendum?.id && missingTypes.length > 0 && (
+                  {addendum && canEditAddendum(addendum) && uploadTargetId === addendum.id && missingTypes.length > 0 && (
                     <tr key={`${versionKey}-uploads`}>
                       <td colSpan={7}>
                         <div className="stack stack--compact">
                           <p className="hint-text">
-                            Unggah dokumen yang belum ada. Nomor & tanggal terisi otomatis dari generate nomor.
+                            Unggah berkas dokumen yang belum ada. Nomor saja belum dihitung lengkap;
+                            kesembilan berkas wajib terunggah sebelum addendum diajukan.
                           </p>
                           {missingTypes.map((type) => (
                             <div key={type} className="attach-row">
@@ -784,6 +921,8 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                                   type="file"
                                   accept={type === 'cco' ? '.pdf,.xls,.xlsx' : '.pdf'}
                                   className="attach-file"
+                                  aria-label={`Unggah berkas ${KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}`}
+                                  disabled={uploadMutation.isPending}
                                   onChange={(event) => {
                                     const file = event.target.files?.[0]
                                     if (file) {
@@ -802,6 +941,8 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                                 />
                                 <Input
                                   placeholder="Nomor dokumen"
+                                  aria-label={`Nomor dokumen ${KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}`}
+                                  disabled={uploadMutation.isPending}
                                   value={uploadMeta[`${addendum!.id}:${type}`]?.nomor ?? addendum?.attachment_nomors?.[type]?.nomor ?? ''}
                                   onChange={(event) =>
                                     setUploadMeta((current) => ({
@@ -815,6 +956,8 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                                 />
                                 <Input
                                   type="date"
+                                  aria-label={`Tanggal dokumen ${KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}`}
+                                  disabled={uploadMutation.isPending}
                                   value={uploadMeta[`${addendum!.id}:${type}`]?.tanggal ?? addendum?.attachment_nomors?.[type]?.tanggal ?? ''}
                                   onChange={(event) =>
                                     setUploadMeta((current) => ({
@@ -850,7 +993,19 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
           </div>
 
           <div className="stack stack--compact">
-            {addendums.map((addendum) => (
+            {addendums.map((addendum) => {
+              const deltaNilai = formatDeltaNilai(
+                addendum.nilai_kontrak_sebelum,
+                addendum.nilai_kontrak_sesudah,
+              )
+              const deltaHari = formatDeltaHari(
+                addendum.tgl_selesai_sebelum,
+                addendum.tgl_selesai_sesudah,
+              )
+              const submitBlockers = getAddendumSubmitBlockers(addendum)
+              const showChecklist = canSubmitAddendum(addendum)
+
+              return (
               <div key={addendum.id} className="detail-output-card">
                 <div className="detail-output-card-head">
                   <div>
@@ -864,20 +1019,88 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                       {formatDate(addendum.tanggal_addendum)}
                     </div>
                   </div>
-                  <Badge tone={statusTone[addendum.status] || 'neutral'}>{addendum.status}</Badge>
+                  <Badge tone={ADDENDUM_STATUS_TONES[addendum.status] || 'neutral'}>
+                    {getAddendumStatusLabel(addendum.status)}
+                  </Badge>
                 </div>
+
+                {addendum.status === 'ditolak' ? (
+                  <div className="form-error" role="alert">
+                    Ditolak admin
+                    {addendum.alasan_penolakan ? `: ${addendum.alasan_penolakan}` : '.'}
+                    {' '}Perbaiki data lalu ajukan kembali.
+                  </div>
+                ) : null}
+                {addendum.status === 'diajukan' ? (
+                  <p className="hint-text">Menunggu admin memproses pengajuan ini. Data terkunci selama diajukan.</p>
+                ) : null}
+                {addendum.status === 'diproses' ? (
+                  <p className="hint-text">Sedang diproses admin. Data dan lampiran terkunci selama diproses.</p>
+                ) : null}
 
                 {addendum.alasan ? <p className="hint-text">{addendum.alasan}</p> : null}
                 {addendum.deskripsi_perubahan ? <p className="hint-text">{addendum.deskripsi_perubahan}</p> : null}
 
                 <div className="badge-row-inline">
                   <Badge tone="neutral">
-                    Nilai: {formatCurrency(addendum.nilai_kontrak_sebelum)} → {formatCurrency(addendum.nilai_kontrak_sesudah)}
+                    Nilai: {formatNilai(addendum.nilai_kontrak_sebelum)} → {formatNilai(addendum.nilai_kontrak_sesudah)}
+                    {deltaNilai ? ` (${deltaNilai})` : ''}
                   </Badge>
                   <Badge tone="neutral">
-                    Selesai: {formatDate(addendum.tgl_selesai_sebelum)} → {formatDate(addendum.tgl_selesai_sesudah)}
+                    Selesai: {formatTanggal(addendum.tgl_selesai_sebelum)} → {formatTanggal(addendum.tgl_selesai_sesudah)}
+                    {deltaHari ? ` (${deltaHari})` : ''}
                   </Badge>
                 </div>
+
+                {showChecklist ? (
+                  <div className="stack stack--compact">
+                    <p className="hint-text">
+                      <strong>Checklist kelengkapan sebelum diajukan</strong>
+                      {addendum.kelengkapan_override
+                        ? ' — override kelengkapan aktif dari admin.'
+                        : ' — nomor dan kesembilan berkas wajib lengkap.'}
+                    </p>
+                    <ul className="stack stack--compact hint-text">
+                      {getAddendumChecklist(addendum).map((item) => (
+                        <li key={item.key}>
+                          {item.done ? '✓' : '✗'} <strong>{item.label}</strong>
+                          {item.hint ? ` — ${item.hint}` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                    {submitBlockers.length > 0 ? (
+                      <p className="hint-text">Belum dapat diajukan: {submitBlockers.join('; ')}.</p>
+                    ) : (
+                      <p className="hint-text">Kelengkapan terpenuhi, addendum siap diajukan.</p>
+                    )}
+                    <div className="neo-form-actions">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={submitBlockers.length > 0 || submitMutation.isPending}
+                        aria-label={`Ajukan Addendum ke-${addendum.addendum_ke}`}
+                        isLoading={submitMutation.isPending && submitMutation.variables === addendum.id}
+                        onClick={() => submitMutation.mutate(addendum.id)}
+                      >
+                        <Send size={14} />
+                        Ajukan
+                      </Button>
+                      {canEditAddendum(addendum) ? (
+                        <Button
+                          type="button"
+                          variant="neutral"
+                          size="sm"
+                          disabled={updateMutation.isPending || deleteMutation.isPending}
+                          aria-label={`${addendum.status === 'ditolak' ? 'Perbaiki' : 'Edit'} Addendum ke-${addendum.addendum_ke}`}
+                          onClick={() => openEdit(addendum)}
+                        >
+                          <FileText size={14} />
+                          {addendum.status === 'ditolak' ? 'Perbaiki' : 'Edit'}
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
 
                 {addendum.attachments?.length ? (
                   <div className="badge-row-inline">
@@ -888,6 +1111,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                         target="_blank"
                         rel="noreferrer"
                         className="neo-chip"
+                        aria-label={`Buka lampiran ${attachment.label || attachment.name}`}
                       >
                         <ExternalLink size={12} />
                         <span>{attachment.label || attachment.name}</span>
@@ -896,7 +1120,8 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                   </div>
                 ) : null}
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       ) : null}
@@ -904,11 +1129,11 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
       <div className="detail-section-full">
         <div className="detail-tab-header">
           <div className="detail-tab-header-left">
-            <h2>{editingId ? 'Perbaiki addendum' : 'Request addendum baru'}</h2>
+            <h2>{editingId ? 'Perbaiki addendum' : 'Pengajuan addendum baru'}</h2>
             <p>
               {editingId
-                ? 'Perbaiki data addendum yang ditolak, lalu ajukan kembali ke admin'
-                : 'Buat draft pengajuan beserta 8 lampiran wajib, lalu ajukan ke admin'}
+                ? 'Perbaiki data addendum, simpan sebagai draft, lalu ajukan kembali ke admin'
+                : 'Simpan draft terlebih dahulu; lampiran dapat dilengkapi bertahap dan wajib lengkap sebelum diajukan'}
             </p>
           </div>
           <div className="detail-inline-controls">
@@ -916,7 +1141,8 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
               type="button"
               className="detail-penerima-form-toggle"
               aria-expanded={formOpen}
-              onClick={() => (formOpen ? setFormOpen(false) : openForm(undefined))}
+              aria-label={formOpen ? 'Tutup form addendum' : 'Buka form addendum'}
+              onClick={() => (formOpen ? closeForm() : openForm(undefined))}
             >
               <ChevronDown size={16} />
               <span>{formOpen ? 'Tutup form' : 'Buka form'}</span>
@@ -929,11 +1155,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
             className="neo-form"
             onSubmit={(event) => {
               event.preventDefault()
-              if (editingId) {
-                updateMutation.mutate()
-              } else {
-                createMutation.mutate()
-              }
+              handleFormSubmit()
             }}
           >
             <div className="neo-form-grid">
@@ -945,6 +1167,18 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                   onChange={(event) =>
                     setForm((current) =>
                       current ? { ...current, addendum_ke: Number(event.target.value) } : current,
+                    )
+                  }
+                />
+              </FieldGroup>
+              <FieldGroup label="Nomor addendum">
+                <Input
+                  value={form.nomor_addendum ?? ''}
+                  placeholder="Boleh kosong saat draft, wajib sebelum diajukan"
+                  aria-label="Nomor addendum"
+                  onChange={(event) =>
+                    setForm((current) =>
+                      current ? { ...current, nomor_addendum: event.target.value } : current,
                     )
                   }
                 />
@@ -983,7 +1217,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
               <FieldGroup label="Nilai sebelum">
                 <Input
                   inputMode="numeric"
-                  value={formatRupiah(form.nilai_kontrak_sebelum ?? 0)}
+                  value={formatRupiah(form.nilai_kontrak_sebelum)}
                   onChange={(event) =>
                     setForm((current) =>
                       current
@@ -996,7 +1230,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
               <FieldGroup label="Nilai sesudah">
                 <Input
                   inputMode="numeric"
-                  value={formatRupiah(form.nilai_kontrak_sesudah ?? 0)}
+                  value={formatRupiah(form.nilai_kontrak_sesudah)}
                   onChange={(event) =>
                     setForm((current) =>
                       current
@@ -1030,9 +1264,10 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
               </FieldGroup>
             </div>
 
-            <FieldGroup label="Alasan">
+            <FieldGroup label="Alasan (wajib)">
               <Textarea
                 rows={3}
+                required
                 value={form.alasan || ''}
                 onChange={(event) =>
                   setForm((current) => (current ? { ...current, alasan: event.target.value } : current))
@@ -1040,6 +1275,22 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                 placeholder="Jelaskan alasan pengajuan addendum"
               />
             </FieldGroup>
+
+            {formatDeltaNilai(form.nilai_kontrak_sebelum, form.nilai_kontrak_sesudah) ||
+            formatDeltaHari(form.tgl_selesai_sebelum, form.tgl_selesai_sesudah) ? (
+              <p className="hint-text">
+                Perubahan: nilai {formatNilai(form.nilai_kontrak_sebelum)} →{' '}
+                {formatNilai(form.nilai_kontrak_sesudah)}
+                {formatDeltaNilai(form.nilai_kontrak_sebelum, form.nilai_kontrak_sesudah)
+                  ? ` (${formatDeltaNilai(form.nilai_kontrak_sebelum, form.nilai_kontrak_sesudah)})`
+                  : ''}
+                {' · '}selesai {formatTanggal(form.tgl_selesai_sebelum)} →{' '}
+                {formatTanggal(form.tgl_selesai_sesudah)}
+                {formatDeltaHari(form.tgl_selesai_sebelum, form.tgl_selesai_sesudah)
+                  ? ` (${formatDeltaHari(form.tgl_selesai_sebelum, form.tgl_selesai_sesudah)})`
+                  : ''}
+              </p>
+            ) : null}
 
             <FieldGroup label="Deskripsi perubahan">
               <Textarea
@@ -1057,11 +1308,11 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
             <div className="detail-tab-header">
               <div className="detail-tab-header-left">
                 <h2>
-                  <Wand2 size={16} /> Generate nomor
+                  <Wand2 size={16} /> Buat nomor otomatis
                 </h2>
                 <p>
-                  Nomor addendum dibuat otomatis dari sequence register dokumen (tipe ADD/Addendum).
-                  Berkas lampiran menggunakan nomor addendum tersebut sebagai prefix.
+                  Nomor addendum dan lampiran dibuat dari urutan register dokumen. Nomor yang
+                  dibuat tetapi form dibatalkan akan dibatalkan reservasinya.
                 </p>
               </div>
             </div>
@@ -1071,11 +1322,12 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                 type="button"
                 size="sm"
                 isLoading={generateMutation.isPending}
-                disabled={!form?.tanggal_addendum}
+                disabled={!form?.tanggal_addendum || generateMutation.isPending || formPending}
+                aria-label="Buat nomor addendum dan lampiran otomatis"
                 onClick={() => generateMutation.mutate()}
               >
                 <Wand2 size={14} />
-                <span>Generate {1 + Object.keys(KONTRAK_ADDENDUM_ATTACHMENT_TYPES).length} nomor</span>
+                <span>Buat {1 + Object.keys(KONTRAK_ADDENDUM_ATTACHMENT_TYPES).length} nomor</span>
               </Button>
               {!form?.tanggal_addendum && (
                 <span className="hint-text">Isi tanggal addendum terlebih dahulu</span>
@@ -1106,7 +1358,10 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                 <h2>
                   <FileText size={16} /> Lampiran wajib
                 </h2>
-                <p>Semua dokumen di bawah wajib diunggah saat membuat pengajuan addendum</p>
+                <p>
+                  Draft dapat disimpan tanpa berkas dan dilengkapi bertahap. Kesembilan berkas
+                  wajib terunggah sebelum addendum diajukan; nomor saja belum dihitung lengkap.
+                </p>
               </div>
             </div>
 
@@ -1115,30 +1370,63 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                 <div key={type} className="attach-row">
                   <div className="attach-row-head">
                     <Label className="field-group-label">{KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}</Label>
-                    {type === 'cco' ? <span className="hint-text">PDF, XLS, atau XLSX</span> : <span className="hint-text">PDF</span>}
+                    <span className="hint-text">
+                      {editingUploadedTypes?.has(type)
+                        ? 'Berkas sudah terunggah — pilih berkas baru untuk mengganti'
+                        : type === 'cco'
+                          ? 'PDF, XLS, atau XLSX'
+                          : 'PDF'}
+                    </span>
                   </div>
                   <div className="attach-row-fields">
                     <Input
                       type="file"
                       accept={type === 'cco' ? '.pdf,.xls,.xlsx' : '.pdf'}
                       className="attach-file"
+                      aria-label={`Pilih berkas ${KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}`}
+                      disabled={formPending}
                       onChange={(event) => {
                         const file = event.target.files?.[0] ?? null
-                        setAttachments((current) => ({ ...current, [type]: { ...current[type], file } }))
+                        setAttachments((current) => ({
+                          ...current,
+                          [type]: {
+                            file,
+                            nomor: current[type]?.nomor ?? '',
+                            tanggal: current[type]?.tanggal ?? '',
+                          },
+                        }))
                       }}
                     />
                     <Input
                       placeholder="Nomor dokumen"
+                      aria-label={`Nomor dokumen ${KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}`}
+                      disabled={formPending}
                       value={attachments[type]?.nomor ?? ''}
                       onChange={(event) =>
-                        setAttachments((current) => ({ ...current, [type]: { ...current[type], nomor: event.target.value } }))
+                        setAttachments((current) => ({
+                          ...current,
+                          [type]: {
+                            file: current[type]?.file ?? null,
+                            nomor: event.target.value,
+                            tanggal: current[type]?.tanggal ?? '',
+                          },
+                        }))
                       }
                     />
                     <Input
                       type="date"
+                      aria-label={`Tanggal dokumen ${KONTRAK_ADDENDUM_ATTACHMENT_TYPES[type]}`}
+                      disabled={formPending}
                       value={attachments[type]?.tanggal ?? ''}
                       onChange={(event) =>
-                        setAttachments((current) => ({ ...current, [type]: { ...current[type], tanggal: event.target.value } }))
+                        setAttachments((current) => ({
+                          ...current,
+                          [type]: {
+                            file: current[type]?.file ?? null,
+                            nomor: current[type]?.nomor ?? '',
+                            tanggal: event.target.value,
+                          },
+                        }))
                       }
                     />
                   </div>
@@ -1147,10 +1435,14 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
             </div>
 
             <div className="neo-form-actions">
-              <Button type="submit" isLoading={editingId ? updateMutation.isPending : createMutation.isPending}>
+              <Button
+                type="submit"
+                disabled={formPending}
+                isLoading={editingId ? updateMutation.isPending : createMutation.isPending}
+              >
                 {editingId ? 'Simpan perbaikan' : 'Simpan draft addendum'}
               </Button>
-              <Button type="button" variant="neutral" onClick={() => setFormOpen(false)}>
+              <Button type="button" variant="neutral" disabled={formPending} onClick={closeForm}>
                 Batal
               </Button>
             </div>
