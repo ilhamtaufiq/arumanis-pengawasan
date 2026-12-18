@@ -22,6 +22,15 @@ describe('notifications helpers', () => {
     })
   })
 
+  it('maps instruksi addendum register-gap ke daftar pekerjaan', () => {
+    expect(
+      resolveNotificationLink('/kontrak-addendums?status=perlu_dilengkapi'),
+    ).toEqual({
+      kind: 'internal',
+      path: '/pekerjaan',
+    })
+  })
+
   it('detects banner flag variants', () => {
     expect(isBannerNotification(true)).toBe(true)
     expect(isBannerNotification('1')).toBe(true)
