@@ -174,3 +174,7 @@ Perintah itu menjalankan `bun run build:cf` (build dengan base `/` dan URL produ
 | [apiamis](https://github.com/ilhamtaufiq/apiamis) | Backend API dan sumber kebenaran data | apiamis.cianjur.space |
 | [arumanis-pengawasan](https://github.com/ilhamtaufiq/arumanis-pengawasan) | Panel pengawas lapangan | pengawasan.arumanis.cianjur.space |
 | [arsgis](https://github.com/ilhamtaufiq/arsgis) | WebGIS perpipaan SPAM | arsgis.cianjur.space |
+
+## Lisensi
+
+[MIT](LICENSE) — Copyright (c) 2025 ARUMANIS. Dependensi dan data pihak ketiga tetap tunduk pada lisensi masing-masing.
