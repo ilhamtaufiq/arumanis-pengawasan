@@ -166,6 +166,10 @@ bun run worker:deploy
 
 Perintah itu menjalankan `bun run build:cf` (build dengan base `/` dan URL produksi portal serta APIAMIS) lalu `bunx wrangler deploy`. Setelah deploy, periksa `GET /health` dan halaman login di domain produksi.
 
+## Kontribusi
+
+Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk alur branch, verifikasi lokal, dan cara membuka pull request. Judul dan isi PR dapat di-generate otomatis dari commit dan file yang berubah dengan `node scripts/git-pr.mjs --dry-run`; keterangan merge di-generate dengan `node scripts/git-merge.mjs <nomor-pr>`.
+
 ## Repo terkait
 
 | Repo | Peran | Produksi |
