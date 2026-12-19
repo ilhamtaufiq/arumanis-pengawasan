@@ -1,6 +1,7 @@
 {
   "name": "pengawas",
   "version": "0.8.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "workspaces": [
