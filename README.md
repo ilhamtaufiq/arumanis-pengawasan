@@ -177,4 +177,4 @@ Perintah itu menjalankan `bun run build:cf` (build dengan base `/` dan URL produ
 
 ## Lisensi
 
-[MIT](LICENSE) — Copyright (c) 2025 ARUMANIS. Dependensi dan data pihak ketiga tetap tunduk pada lisensi masing-masing.
+[MIT](LICENSE) — Copyright (c) 2025 arumanis. Dependensi dan data pihak ketiga tetap tunduk pada lisensi masing-masing.
