@@ -38,8 +38,44 @@ function hasStaticExtension(pathname: string): boolean {
   return STATIC_EXTENSIONS.has(pathname.slice(dot).toLowerCase())
 }
 
-export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+// Security header di semua respons Worker (pentest 19 Des 2026). CSP masih
+// report-only supaya pelanggaran terlihat dulu tanpa mematahkan fitur.
+const SECURITY_HEADERS: Record<string, string> = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'SAMEORIGIN',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  // Kamera untuk foto lapangan, geolocation untuk titik lokasi pengawasan.
+  'permissions-policy': 'camera=(self), microphone=(), geolocation=(self)',
+  'content-security-policy-report-only': [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob: https:",
+    "connect-src 'self' https://apiamis.cianjur.space https: wss:",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join('; '),
+}
+
+function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers)
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(name)) headers.set(name, value)
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
+async function handleFetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url)
     const base = (env.APP_PUBLIC_BASE_PATH ?? '/pengawasan').replace(/\/$/, '')
 
@@ -79,5 +115,10 @@ export default {
     }
 
     return app.fetch(request, env, undefined as never)
+}
+
+export default {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    return withSecurityHeaders(await handleFetch(request, env))
   },
 }
