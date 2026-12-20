@@ -447,8 +447,15 @@ export type KontrakAddendum = {
   tgl_selesai_sebelum: string | null
   tgl_selesai_sesudah: string | null
   status: KontrakAddendumStatus
+  /** Alasan penolakan admin; tampil ke pengawas saat status ditolak. */
+  alasan_penolakan?: string | null
+  /** Override kelengkapan hanya dapat diatur admin di portal. */
+  kelengkapan_override?: boolean
   can_submit?: boolean
   can_edit?: boolean
+  can_process?: boolean
+  can_approve?: boolean
+  can_reject?: boolean
   attachments?: KontrakAddendumAttachment[]
   created_at?: string | null
   updated_at?: string | null
@@ -493,6 +500,9 @@ export type KontrakAddendumPayload = {
   nilai_kontrak_sesudah?: number | null
   tgl_selesai_sebelum?: string
   tgl_selesai_sesudah?: string
+  /** Nomor/tanggal lampiran per tipe; backend menyimpannya sebagai attachment_nomors. */
+  attachment_nomor?: Partial<Record<KontrakAddendumAttachmentType, string>>
+  attachment_tanggal?: Partial<Record<KontrakAddendumAttachmentType, string>>
 }
 
 export type KontrakAddendumRegisterGap = {

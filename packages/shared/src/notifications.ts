@@ -132,6 +132,17 @@ export function resolveNotificationLink(
     return { kind: 'internal', path: `/pekerjaan/${pekerjaanMatch[1]}` }
   }
 
+  // Instruksi melengkapi addendum dari register-gap dikirim backend dengan
+  // URL portal /kontrak-addendums?status=perlu_dilengkapi. Panel pengawas
+  // tidak punya halaman itu; addendum dilengkapi dari tab Addendum pada
+  // detail pekerjaan, jadi arahkan ke daftar pekerjaan.
+  if (/^\/kontrak-addendums(?:[/?]|$)/.test(path)) {
+    return {
+      kind: 'internal',
+      path: platform === 'mobile' ? '/(tabs)/pekerjaan' : '/pekerjaan',
+    }
+  }
+
   if (platform === 'mobile') {
     const mobileRoutes = [
       '/(tabs)',

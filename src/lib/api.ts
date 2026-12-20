@@ -70,4 +70,5 @@ export const {
   getDocumentRegistersByAddendum,
   uploadKontrakAddendum,
   generateAddendumNumbers,
+  cancelAddendumNumberReservations,
 } = client

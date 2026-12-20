@@ -464,14 +464,33 @@ export function createApiClient(config: ApiClientConfig) {
     },
 
     async generateAddendumNumbers(kontrakId: number | string, input: { tanggal: string; count: number }) {
-      const payload = await requestApi<ApiEnvelope<{ numbers: string[] }> | { numbers: string[] }>(
-        `/kontrak/${kontrakId}/addendum-numbers`,
-        { method: 'POST', body: JSON.stringify(input) },
-      )
+      const payload = await requestApi<
+        ApiEnvelope<{ numbers: string[]; ledger_ids?: number[] }> | { numbers: string[]; ledger_ids?: number[] }
+      >(`/kontrak/${kontrakId}/addendum-numbers`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
       if (payload && typeof payload === 'object' && 'numbers' in payload) {
-        return payload as { numbers: string[] }
+        return payload as { numbers: string[]; ledger_ids?: number[] }
       }
-      return unwrapEntity<{ numbers: string[] }>(payload)
+      return unwrapEntity<{ numbers: string[]; ledger_ids?: number[] }>(payload)
+    },
+
+    /** Batalkan reservasi nomor generate yang belum tertaut draft tersimpan. */
+    async cancelAddendumNumberReservations(
+      kontrakId: number | string,
+      input: { ledger_ids?: number[]; numbers?: string[] },
+    ) {
+      const payload = await requestApi<
+        ApiEnvelope<{ cancelled_ledger_ids?: number[] }> | { cancelled_ledger_ids?: number[] }
+      >(`/kontrak/${kontrakId}/addendum-numbers/batalkan`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+      if (payload && typeof payload === 'object' && 'cancelled_ledger_ids' in payload) {
+        return payload as { cancelled_ledger_ids?: number[] }
+      }
+      return unwrapEntity<{ cancelled_ledger_ids?: number[] }>(payload)
     },
 
     async uploadKontrakAddendum(addendumId: number | string, type: string, file: File, meta?: { nomor?: string | undefined; tanggal?: string | undefined }) {
@@ -487,10 +506,11 @@ export function createApiClient(config: ApiClientConfig) {
       return unwrapEntity<KontrakAddendum>(payload)
     },
 
-    async createKontrakAddendum(kontrakId: number | string, formData: FormData) {
+    async createKontrakAddendum(kontrakId: number | string, data: Record<string, unknown>) {
       const payload = await requestApi<ApiEnvelope<KontrakAddendum>>(`/kontrak/${kontrakId}/addendums`, {
         method: 'POST',
-        body: formData,
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' },
       })
 
       return unwrapEntity<KontrakAddendum>(payload)
