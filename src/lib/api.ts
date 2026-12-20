@@ -14,17 +14,6 @@ export {
 const webApiConfig = {
   apiPrefix: APIAMIS_BASE_URL,
   credentials: 'include' as RequestCredentials,
-  logger: {
-    request(url: string, method: string) {
-      console.log('[pengawas api] request', { url, method })
-    },
-    response(url: string, status: number, payload: unknown) {
-      console.log('[pengawas api] response', { url, status, payload })
-    },
-    error(url: string, status: number, payload: unknown) {
-      console.error('[pengawas api] error', { url, status, payload })
-    },
-  },
 }
 
 const transport = createHttpTransport(webApiConfig)
