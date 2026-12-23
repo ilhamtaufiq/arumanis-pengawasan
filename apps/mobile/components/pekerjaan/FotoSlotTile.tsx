@@ -3,6 +3,7 @@ import { Image, Pressable, Text, View } from 'react-native'
 import type { Foto } from '@pengawas/shared'
 import { isFotoKoordinatInvalid } from '@pengawas/shared/foto-koordinat-status'
 import { colors, radius } from '@/theme/tokens'
+import { authImageSource } from '@/lib/auth-image'
 
 const TILE = 76
 
@@ -58,7 +59,7 @@ export const FotoSlotTile = memo(function FotoSlotTile({
       >
         {uri ? (
           <Image
-            source={{ uri }}
+            source={authImageSource(uri)}
             style={{ width: '100%', height: '100%' }}
             resizeMode="cover"
             fadeDuration={0}

@@ -1,6 +1,7 @@
 import { Platform } from 'react-native'
 import * as FileSystem from 'expo-file-system'
 import * as Clipboard from 'expo-clipboard'
+import { authStorageHeaders } from './auth-image'
 
 export {
   STORY_WIDTH,
@@ -108,7 +109,9 @@ export async function ensureLocalImageFile(
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
     const mimeType = guessMime(trimmed)
     const dest = `${FileSystem.cacheDirectory}story-share-${Date.now()}.${guessExt(mimeType)}`
-    const result = await FileSystem.downloadAsync(trimmed, dest)
+    const result = await FileSystem.downloadAsync(trimmed, dest, {
+      headers: authStorageHeaders(trimmed),
+    })
     if (result.status && result.status >= 400) {
       throw new Error('Gagal mengunduh foto untuk dibagikan.')
     }
