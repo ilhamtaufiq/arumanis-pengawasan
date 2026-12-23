@@ -6,6 +6,7 @@ import {
   type StoryShareMeta,
 } from '@/lib/story-share-meta'
 import { colors, radius } from '@/theme/tokens'
+import { authImageSource } from '@/lib/auth-image'
 
 const LOGO_ARUMANIS = require('../../assets/arumanis-logo.png')
 /** Ikon tetesan Bidang AMS (tanpa teks), transparan HD */
@@ -272,7 +273,7 @@ export const StoryFrameCard = forwardRef<View, StoryFrameCardProps>(function Sto
           >
             {imageUri ? (
               <Image
-                source={{ uri: imageUri }}
+                source={authImageSource(imageUri)}
                 style={{ width: '100%', height: '100%' }}
                 resizeMode="cover"
                 // Android: scale (bukan resize) menjaga detail di view besar (HD 1080)

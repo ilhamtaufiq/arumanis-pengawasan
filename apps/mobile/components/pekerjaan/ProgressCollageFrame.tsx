@@ -7,6 +7,7 @@ import {
   type StoryShareMeta,
 } from '@/lib/story-share-meta'
 import { colors, radius } from '@/theme/tokens'
+import { authImageSource } from '@/lib/auth-image'
 import { BIDANG_AMS_INSTAGRAM } from '@/components/pekerjaan/StoryFrameCard'
 
 const LOGO_ARUMANIS = require('../../assets/arumanis-logo.png')
@@ -426,7 +427,7 @@ function CollageCell({
     >
       {uri ? (
         <Image
-          source={{ uri }}
+          source={authImageSource(uri)}
           style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
           resizeMethod="scale"

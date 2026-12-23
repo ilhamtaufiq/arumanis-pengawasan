@@ -15,6 +15,7 @@ import {
 } from '@/lib/koordinat-upload-policy'
 import { NeoButton, NeoInput, NeoSurface } from '@/components/ui'
 import { colors, radius } from '@/theme/tokens'
+import { authImageSource } from '@/lib/auth-image'
 
 type FotoEditKoordinatModalProps = {
   visible: boolean
@@ -165,7 +166,7 @@ export function FotoEditKoordinatModal({
                     backgroundColor: colors.muted,
                   }}
                 >
-                  <Image source={{ uri: imageUri }} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
+                  <Image source={authImageSource(imageUri)} style={{ width: '100%', height: '100%' }} resizeMode="contain" />
                 </View>
               ) : null}
 

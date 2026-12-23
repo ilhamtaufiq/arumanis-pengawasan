@@ -17,6 +17,7 @@ import { getFoto } from '@/lib/api'
 import { StoryShareModal } from '@/components/pekerjaan/StoryShareModal'
 import { NeoBadge, NeoButton, NeoSurface } from '@/components/ui'
 import { colors, radius, shadows } from '@/theme/tokens'
+import { authImageSource } from '@/lib/auth-image'
 
 type FotoPreviewModalProps = {
   visible: boolean
@@ -210,7 +211,7 @@ export function FotoPreviewModal({
                     <ActivityIndicator color={colors.foreground} />
                   ) : imageUri ? (
                     <Image
-                      source={{ uri: imageUri }}
+                      source={authImageSource(imageUri)}
                       style={{ width: '100%', height: '100%' }}
                       resizeMode="contain"
                     />
