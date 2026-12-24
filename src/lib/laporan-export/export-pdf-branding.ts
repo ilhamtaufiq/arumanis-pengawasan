@@ -1,13 +1,9 @@
 import type jsPDF from 'jspdf'
-import {
-    DISCLAIMER_PDF_FOOTER_MM,
-    drawDisclaimerPdfFooter,
-} from '@/lib/disclaimer-laporan'
 
 /** Tinggi area kop (mm) di atas tabel — landscape A4 (logo + instansi + judul + meta). */
 export const PDF_REPORT_HEADER_MM = 42
-/** Tinggi area footer disclaimer (mm). */
-export const PDF_REPORT_FOOTER_MM = DISCLAIMER_PDF_FOOTER_MM
+/** Tinggi area footer (mm). */
+export const PDF_REPORT_FOOTER_MM = 12
 
 const LOGO_CIANJUR_PATH = `${import.meta.env.BASE_URL}logo-cianjurkab.png`
 const LOGO_AMS_PATH = `${import.meta.env.BASE_URL}logo-ams.png`
@@ -216,8 +212,7 @@ export function drawReportPdfHeader(doc: jsPDF, options: ReportPdfHeaderOptions)
 }
 
 /**
- * Footer disclaimer setiap halaman. Nomor halaman dan tanggal cetak
- * existing tetap tampil di kanan footer.
+ * Footer profesional setiap halaman.
  */
 export function drawReportPdfFooter(
     doc: jsPDF,
@@ -229,14 +224,34 @@ export function drawReportPdfFooter(
         printedAt?: string
     },
 ) {
+    const pageW = doc.internal.pageSize.getWidth()
+    const pageH = doc.internal.pageSize.getHeight()
+    const left = options.marginLeft
+    const right = pageW - options.marginRight
+    const yLine = pageH - 10
+    const yText = pageH - 6
+
+    doc.setDrawColor(37, 99, 235)
+    doc.setLineWidth(0.35)
+    doc.line(left, yLine, right, yLine)
+
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(7)
+    doc.setTextColor(71, 85, 105)
+
+    const leftLabel = 'Bidang Air Minum dan Sanitasi · Disperkim Cianjur · arumanis'
+    doc.text(leftLabel, left, yText)
+
     const pageLabel =
         options.totalPages != null
             ? `Halaman ${options.pageNumber} / ${options.totalPages}`
             : `Halaman ${options.pageNumber}`
-    drawDisclaimerPdfFooter(doc, {
-        marginLeft: options.marginLeft,
-        marginRight: options.marginRight,
-        pageLabel,
-        printedAt: options.printedAt,
-    })
+    doc.text(pageLabel, right, yText, { align: 'right' })
+
+    if (options.printedAt) {
+        doc.setFontSize(6.5)
+        doc.text(options.printedAt, (left + right) / 2, yText, { align: 'center' })
+    }
+
+    doc.setTextColor(0)
 }
