@@ -2,11 +2,11 @@ import type jsPDF from 'jspdf'
 
 /**
  * Redaksi disclaimer tunggal untuk semua laporan PDF/Excel yang
- * dihasilkan Arumanis. Pakai konstanta ini di setiap generator agar
+ * dihasilkan arumanis. Pakai konstanta ini di setiap generator agar
  * redaksinya tidak drift antarfitur.
  */
 export const DISCLAIMER_LAPORAN =
-    'Dokumen ini dihasilkan oleh Arumanis hanya untuk kepentingan kedinasan dan tidak diperkenankan digunakan untuk tujuan lain. Arumanis bukan kanal resmi Pemerintah Kabupaten Cianjur; data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut.'
+    'Dokumen ini dihasilkan oleh arumanis hanya untuk kepentingan kedinasan dan tidak diperkenankan digunakan untuk tujuan lain. arumanis bukan kanal resmi Pemerintah Kabupaten Cianjur; data yang ditampilkan mengacu pada instansi terkait dan hanya dapat digunakan sesuai kewenangan, izin, serta tujuan instansi tersebut.'
 
 /** Tinggi area footer disclaimer PDF (mm), termasuk garis dan label halaman. */
 export const DISCLAIMER_PDF_FOOTER_MM = 19
@@ -22,8 +22,8 @@ export function drawDisclaimerPdfFooter(
     options: {
         marginLeft: number
         marginRight: number
-        pageLabel?: string
-        printedAt?: string
+        pageLabel?: string | undefined
+        printedAt?: string | undefined
         lineColor?: [number, number, number]
         textColor?: [number, number, number]
     },

@@ -390,11 +390,15 @@ button {
   min-height: 64px;
 }
 
-.topbar-kicker,
-.auth-eyebrow,
 .section-description,
 .brand-subtitle {
   text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Brand arumanis selalu huruf kecil, jadi eyebrow/kicker brand tidak di-uppercase. */
+.topbar-kicker,
+.auth-eyebrow {
   letter-spacing: 0.03em;
 }
 
@@ -2092,7 +2096,6 @@ button {
 .welcome-modal-eyebrow {
   font-size: 12px;
   font-weight: 900;
-  text-transform: uppercase;
   letter-spacing: 0.18em;
   color: var(--main-foreground);
   opacity: 0.75;
@@ -4808,7 +4811,7 @@ button {
 @keyframes command-spin { to { transform: rotate(360deg); } }
 
 /* ============================================================
-   Preview fidelity — porting desain HTML preview Arumanis.
+   Preview fidelity — porting desain HTML preview arumanis.
    Lapisan visual saja; menimpa token/kelas yang sudah ada.
    ============================================================ */
 :root {

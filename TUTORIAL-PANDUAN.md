@@ -1,6 +1,6 @@
-# Panduan Pengawas Arumanis
+# Panduan Pengawas arumanis
 
-Panduan untuk pengawas lapangan menggunakan panel pengawasan Arumanis.
+Panduan untuk pengawas lapangan menggunakan panel pengawasan arumanis.
 
 ---
 

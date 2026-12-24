@@ -84,7 +84,7 @@ export const AppHeader = memo(function AppHeader({ title, subtitle, showBack = f
           )}
 
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ fontSize: 11, fontWeight: '700', color: colors.mutedForeground }}>Arumanis Pengawasan</Text>
+            <Text style={{ fontSize: 11, fontWeight: '700', color: colors.mutedForeground }}>arumanis Pengawasan</Text>
             <Text style={{ fontSize: 18, fontWeight: '800', color: colors.foreground }} numberOfLines={1}>
               {title}
             </Text>

@@ -1,4 +1,4 @@
-# Arumanis Pengawasan — Mobile App Progress
+# arumanis Pengawasan — Mobile App Progress
 
 **Target stack:** Expo + React Native + Expo Router + NativeWind  
 **Backend:** Langsung ke `apiamis` (Bearer token, tanpa BFF)  

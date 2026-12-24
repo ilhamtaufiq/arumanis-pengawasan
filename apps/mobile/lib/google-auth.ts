@@ -63,7 +63,7 @@ async function fetchGoogleAuthUrl(callbackUrl: string) {
 /**
  * OAuth Google untuk app pengawas.
  * Native: in-app browser + deep link pengawas://oauth-callback
- * Web: full redirect ke /oauth-callback di origin yang sama (bukan portal Arumanis)
+ * Web: full redirect ke /oauth-callback di origin yang sama (bukan portal arumanis)
  */
 export async function signInWithGoogle(): Promise<string> {
   const callbackUrl = getOAuthCallbackUrl()

@@ -58,7 +58,7 @@ export default function NotifikasiScreen() {
           <View style={{ gap: 4 }}>
             <Text style={{ fontSize: 16, fontWeight: '800' }}>Pusat notifikasi</Text>
             <Text style={{ color: colors.mutedForeground, lineHeight: 20 }}>
-              Pengumuman dan broadcast dari pusat Arumanis untuk akun Anda.
+              Pengumuman dan broadcast dari pusat arumanis untuk akun Anda.
             </Text>
           </View>
 

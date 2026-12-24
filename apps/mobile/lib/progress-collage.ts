@@ -70,8 +70,8 @@ export function buildProgressCollageMeta(input: ProgressCollageInput): StoryShar
     koordinatLine: '',
     tanggalLine: '',
     brandLine: year
-      ? `ARUMANIS · Pengawasan · TA ${year}`
-      : 'ARUMANIS · Pengawasan Lapangan',
+      ? `arumanis · Pengawasan · TA ${year}`
+      : 'arumanis · Pengawasan Lapangan',
     badge: 'PROGRESS 0–100%',
     theme: 'ams',
     slotLabel: 'SLOT',
@@ -96,7 +96,7 @@ export function buildProgressCollageCaption(input: {
     `Slot: ${input.filled}/${total} (0% · 25% · 50% · 75% · 100%)`,
     input.meta.pengawasLine ? `Pengawas: ${input.meta.pengawasLine}` : null,
     '@bidang_ams · Bidang Air Minum dan Sanitasi',
-    'ARUMANIS · Pengawasan Lapangan',
+    'arumanis · Pengawasan Lapangan',
   ]
   return lines
     .map((l) => (l ?? '').trim())
