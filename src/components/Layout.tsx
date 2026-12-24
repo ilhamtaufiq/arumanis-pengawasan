@@ -119,13 +119,13 @@ export function AppLayout({
           <div className="brand-logo-wrapper">
             <img
               src={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/arumanis.png`}
-              alt="Arumanis"
+              alt="arumanis"
               className="brand-logo"
               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
             />
           </div>
           <div>
-            <div className="brand-title">Arumanis</div>
+            <div className="brand-title">arumanis</div>
             <div className="brand-subtitle">Pengawasan Lapangan</div>
           </div>
         </div>
@@ -178,7 +178,7 @@ export function AppLayout({
               {sidebarOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
             </Button>
             <div className="topbar-brand">
-              <div className="topbar-kicker">Arumanis • Air Minum &amp; Sanitasi</div>
+              <div className="topbar-kicker">arumanis • Air Minum &amp; Sanitasi</div>
               <h1 className="topbar-title">{currentTitle}</h1>
             </div>
           </div>

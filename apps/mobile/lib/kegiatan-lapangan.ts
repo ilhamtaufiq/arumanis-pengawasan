@@ -126,7 +126,7 @@ export function buildKegiatanCaption(input: {
     input.koordinat?.trim() ? `GPS: ${input.koordinat.trim()}` : null,
     year,
     '@bidang_ams · Bidang Air Minum dan Sanitasi',
-    'ARUMANIS · Pengawasan Lapangan',
+    'arumanis · Pengawasan Lapangan',
   ]
     .filter(Boolean)
     .join('\n')
@@ -158,8 +158,8 @@ export function draftToStoryMeta(draft: KegiatanLapanganDraft): StoryShareMeta {
     koordinatLine: draft.koordinat?.trim() || 'Koordinat tidak tersedia',
     tanggalLine: formatDateTime(draft.updatedAt || draft.createdAt) || '-',
     brandLine: year
-      ? `ARUMANIS · Pengawasan · TA ${year}`
-      : 'ARUMANIS · Pengawasan Lapangan',
+      ? `arumanis · Pengawasan · TA ${year}`
+      : 'arumanis · Pengawasan Lapangan',
     /** Pill saja untuk nama kegiatan (input user) */
     badge: namaKegiatan.toUpperCase(),
     theme: 'ams',

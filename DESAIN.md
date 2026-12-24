@@ -123,16 +123,16 @@ Bentuk pill (radius besar) dengan warna pastel lembut:
 - [ ] Semua card, button, input pakai border `2px solid #000`
 - [ ] Shadow pakai offset solid, bukan blur (`4px 4px 0 #000`)
 - [ ] Radius konsisten `8px` untuk elemen kecil, `12px - 16px` untuk kontainer besar
-- [ ] Latar belakang halaman krem pink muda (`#FFF7FA`), aksen pink–ungu logo Arumanis
+- [ ] Latar belakang halaman krem pink muda (`#FFF7FA`), aksen pink–ungu logo arumanis
 - [ ] Teks di atas warna aksen solid selalu **hitam**, bukan putih
 - [ ] Baris tabel/tab/menu aktif selalu ditandai dengan **fill pink penuh (`--main`)**
 - [ ] Badge status pakai warna pastel lembut (bukan warna solid tegas)
 - [ ] Interaksi klik (active) menggeser elemen searah shadow (translate x,y) dan menghilangkan shadow
 
 
-## 7. Catatan Redesain Arumanis (pink–ungu)
+## 7. Catatan Redesain arumanis (pink–ungu)
 
-- Palet mengikuti logo Arumanis Cianjur Space: pink permen kapas `#FFB7D5`/`#FF8FBE`, ungu `#674BB5`/`#9B7EDE`, kuning sparkle `#FFDE59` hanya aksen kecil.
+- Palet mengikuti logo arumanis Cianjur Space: pink permen kapas `#FFB7D5`/`#FF8FBE`, ungu `#674BB5`/`#9B7EDE`, kuning sparkle `#FFDE59` hanya aksen kecil.
 - Token brand: `--brand-pink`, `--brand-pink-strong`, `--brand-purple`, `--brand-purple-soft`, `--sparkle` di `src/styles/globals.css`.
 - Sidebar bisa di-minimize menjadi rail ikon (`--sidebar-width: 260px` → `--sidebar-mini-width: 92px`); label disembunyikan, tooltip nama menu tampil, keadaan tersimpan di `localStorage` (`arumanis.sidebar-open`).
 - Halaman Pekerjaan berbentuk tabel; detail pekerjaan memiliki tab Addendum; menu/fitur Buat Laporan disembunyikan (rute lama dialihkan ke Pekerjaan).

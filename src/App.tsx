@@ -109,7 +109,7 @@ function ProtectedRoute() {
       <div className="auth-page">
         <Surface className="auth-card auth-card--loading">
           <Spinner />
-          <div>Mengalihkan ke login Arumanis...</div>
+          <div>Mengalihkan ke login arumanis...</div>
         </Surface>
       </div>
     )

@@ -366,7 +366,7 @@ export function ExportLaporanDialog({
                   checked={showLogoArumanis}
                   onChange={(e) => setShowLogoArumanis(e.target.checked)}
                 />{' '}
-                Logo Arumanis di PDF
+                Logo arumanis di PDF
               </label>
               <Badge tone="neutral">Cianjurkab selalu tampil</Badge>
             </div>

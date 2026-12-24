@@ -1,10 +1,10 @@
-# Arumanis Pengawasan — Aplikasi Mobile
+# arumanis Pengawasan — Aplikasi Mobile
 
 Aplikasi Android/iOS untuk **pengawas lapangan** — memantau pekerjaan, mendokumentasikan foto progress, mencatat estimasi progress, dan mengelola tiket. Terhubung langsung ke API **APIAMIS** (Laravel), tanpa melalui BFF web.
 
 | | |
 |---|---|
-| **Nama app** | Arumanis Pengawasan |
+| **Nama app** | arumanis Pengawasan |
 | **Package** | `space.cianjur.pengawas` |
 | **Stack** | Expo 52 · React Native · Expo Router |
 | **Backend** | `http://apiamis.test/api` (dev) · `https://apiamis.cianjur.space/api` (prod) |
@@ -36,8 +36,8 @@ Panduan ini untuk **pengawas lapangan** yang memakai APK/Expo build. Akun harus 
 
 ### 1. Mulai & Login
 
-1. Buka aplikasi **Arumanis Pengawasan**.
-2. Pada layar login, masukkan **email** dan **password** akun pengawas (sama dengan portal Arumanis/APIAMIS).
+1. Buka aplikasi **arumanis Pengawasan**.
+2. Pada layar login, masukkan **email** dan **password** akun pengawas (sama dengan portal arumanis/APIAMIS).
 3. Alternatif: tap **Masuk dengan Google** jika akun terhubung ke Google SSO.
 4. Setelah login berhasil, Anda diarahkan ke **Dashboard**.
 

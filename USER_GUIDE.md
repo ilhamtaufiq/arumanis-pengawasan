@@ -1,4 +1,4 @@
-# Panduan Pengguna Arumanis — Panel Pengawasan
+# Panduan Pengguna arumanis — Panel Pengawasan
 
 **Versi:** 1.0
 **Akses:** Browser web (Chrome/Firefox/Edge)
@@ -23,7 +23,7 @@
 
 ### 1.1 Login
 
-Arumanis menggunakan autentikasi via **SSO Arumanis** atau **login manual**.
+arumanis menggunakan autentikasi via **SSO arumanis** atau **login manual**.
 
 **Login Manual:**
 1. Buka `/pengawasan/login`
@@ -474,7 +474,7 @@ Informasi detail pekerjaan dalam grid:
 
 ## 6. FAQ
 
-**Q: Apa itu Arumanis?**
+**Q: Apa itu arumanis?**
 A: Panel pengawasan berbasis web untuk memantau pekerjaan lapangan, mengelola penerima, upload dokumentasi foto, input progress, dan melacak tiket isu.
 
 **Q: Bagaimana cara login?**
@@ -720,5 +720,5 @@ Key types dari `src/lib/types.ts`:
 
 ---
 
-*Dokumen ini dihasilkan dari audit kode sumber aplikasi Arumanis Panel Pengawasan v1.0.*
+*Dokumen ini dihasilkan dari audit kode sumber aplikasi arumanis Panel Pengawasan v1.0.*
 *Untuk pembaruan, jalankan ulang audit atau periksa source code di direktori proyek.*

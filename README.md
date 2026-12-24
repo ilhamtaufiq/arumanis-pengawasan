@@ -1,8 +1,8 @@
-<img src="public/arumanis.png" alt="Arumanis" width="72" />
+<img src="public/arumanis.png" alt="arumanis" width="72" />
 
-# Arumanis Pengawasan
+# arumanis Pengawasan
 
-Panel pengawas lapangan untuk pekerjaan air minum dan sanitasi Kabupaten Cianjur. Aplikasi berjalan di domain sendiri, dengan login mandiri memakai akun APIAMIS dan SSO dari portal Arumanis. Data dan otorisasi tetap di APIAMIS; panel hanya menampilkan pekerjaan yang ditugaskan ke akun pengawas yang masuk.
+Panel pengawas lapangan untuk pekerjaan air minum dan sanitasi Kabupaten Cianjur. Aplikasi berjalan di domain sendiri, dengan login mandiri memakai akun APIAMIS dan SSO dari portal arumanis. Data dan otorisasi tetap di APIAMIS; panel hanya menampilkan pekerjaan yang ditugaskan ke akun pengawas yang masuk.
 
 - Produksi: [pengawasan.arumanis.cianjur.space](https://pengawasan.arumanis.cianjur.space)
 - Panduan pengguna: [USER_GUIDE.md](USER_GUIDE.md)
@@ -37,7 +37,7 @@ Cloudflare Worker (worker.ts + server/app.ts)
 
 - Browser memanggil APIAMIS langsung lewat `VITE_APIAMIS_BASE_URL`; tidak ada proxy API/BFF di repo ini.
 - Token sesi tidak disimpan di `localStorage` web. Cookie sesi diterbitkan APIAMIS.
-- Login tersedia dua jalur: formulir email/kata sandi akun APIAMIS di panel ini, dan SSO dari portal Arumanis.
+- Login tersedia dua jalur: formulir email/kata sandi akun APIAMIS di panel ini, dan SSO dari portal arumanis.
 - Untuk menjalankan server statis lokal tanpa Cloudflare, `server/index.ts` (Bun) melayani `dist/` dan endpoint yang sama.
 
 ## Stack
@@ -103,7 +103,7 @@ Nama variabel saja; nilai diisi per lingkungan. Contoh awal ada di `.env.example
 | Variabel | Waktu | Keterangan |
 | --- | --- | --- |
 | `VITE_APIAMIS_BASE_URL` | build | Base URL APIAMIS yang dipanggil browser. Wajib. |
-| `VITE_MAIN_APP_URL` | build | URL portal Arumanis untuk tautan dan SSO. |
+| `VITE_MAIN_APP_URL` | build | URL portal arumanis untuk tautan dan SSO. |
 | `APP_PUBLIC_BASE_PATH` | build dan runtime | Base path publik aplikasi. Produksi memakai `/`. |
 | `APIAMIS_BASE_URL` | runtime | Base URL APIAMIS untuk server/worker (antara lain `/health`). |
 | `BUN_ENV` | runtime | Nama lingkungan server/worker. |

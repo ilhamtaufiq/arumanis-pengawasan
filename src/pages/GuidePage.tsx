@@ -27,18 +27,18 @@ const toc = [
 const loginInfo = [
   {
     icon: LogIn,
-    title: 'Masuk via Arumanis',
-    desc: 'Panel pengawasan tidak punya form login sendiri. Masuk lewat Arumanis (/sign-in), lalu otomatis dialihkan ke /pengawasan.',
+    title: 'Masuk via arumanis',
+    desc: 'Panel pengawasan tidak punya form login sendiri. Masuk lewat arumanis (/sign-in), lalu otomatis dialihkan ke /pengawasan.',
   },
   {
     icon: Shield,
     title: 'SSO Token',
-    desc: 'Saat masuk dari Arumanis, URL berisi ?token=... dan sistem otomatis sinkron. Tampil layar "Menyinkronkan sesi SSO...".',
+    desc: 'Saat masuk dari arumanis, URL berisi ?token=... dan sistem otomatis sinkron. Tampil layar "Menyinkronkan sesi SSO...".',
   },
   {
     icon: Users,
     title: 'Sesi & Logout',
-    desc: 'Sesi via httpOnly cookie (pengawas_session). Logout lewat tombol Keluar di sidebar — kembali ke login Arumanis.',
+    desc: 'Sesi via httpOnly cookie (pengawas_session). Logout lewat tombol Keluar di sidebar — kembali ke login arumanis.',
   },
 ]
 
@@ -205,7 +205,7 @@ const errorScenarios = [
 const faqs = [
   {
     q: 'Bagaimana cara login?',
-    a: 'Masuk lewat Arumanis (/sign-in). Setelah login, pengguna pengawas otomatis dialihkan ke panel pengawasan via SSO.',
+    a: 'Masuk lewat arumanis (/sign-in). Setelah login, pengguna pengawas otomatis dialihkan ke panel pengawasan via SSO.',
   },
   {
     q: 'Apa bedanya Komunal dan Individu?',
@@ -237,7 +237,7 @@ export function GuidePage() {
         <div className="guide-hero-top">
           <div className="stack stack--dense">
             <Badge tone="info">Panduan Pengguna • v1.0</Badge>
-            <h2 className="section-title">Panduan Pengguna Arumanis</h2>
+            <h2 className="section-title">Panduan Pengguna arumanis</h2>
             <p className="section-description">
               Ringkasan cara kerja dashboard pengawasan: login, navigasi, mengisi penerima, upload foto per slot progress, update progress mingguan, dan membuat tiket isu lapangan.
             </p>
@@ -287,7 +287,7 @@ export function GuidePage() {
           </div>
           <div className="guide-actions guide-actions--spaced">
             <a className="neo-button neo-button--neutral" href="/sign-in">
-              Masuk via Arumanis
+              Masuk via arumanis
             </a>
           </div>
         </Surface>
@@ -456,7 +456,7 @@ export function GuidePage() {
             ))}
           </div>
           <p className="section-description guide-note-spaced">
-            Untuk error 401, gunakan "Masuk ulang" untuk kembali ke Arumanis. Selalu pastikan koneksi stabil saat upload.
+            Untuk error 401, gunakan "Masuk ulang" untuk kembali ke arumanis. Selalu pastikan koneksi stabil saat upload.
           </p>
         </Surface>
       </div>

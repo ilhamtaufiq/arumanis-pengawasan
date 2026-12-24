@@ -18,7 +18,7 @@ export function NotFoundPage() {
             <span>Ke dashboard</span>
           </Link>
           <a className="neo-button neo-button--neutral" href="/sign-in">
-            Masuk via Arumanis
+            Masuk via arumanis
           </a>
         </div>
       </Surface>

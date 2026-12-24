@@ -45,7 +45,7 @@ export function NotificationsPage() {
     <div className="stack">
       <SectionHeader
         title="Notifikasi"
-        description="Pengumuman dan broadcast dari pusat Arumanis untuk akun Anda."
+        description="Pengumuman dan broadcast dari pusat arumanis untuk akun Anda."
         action={
           unreadCount > 0 ? (
             <Button

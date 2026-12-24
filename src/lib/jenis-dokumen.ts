@@ -1,4 +1,4 @@
-/** Opsi standar — selaras dengan Arumanis DEFAULT_JENIS_DOKUMEN. */
+/** Opsi standar — selaras dengan arumanis DEFAULT_JENIS_DOKUMEN. */
 export const DEFAULT_JENIS_DOKUMEN = [
   'RAB',
   'GAMBAR',

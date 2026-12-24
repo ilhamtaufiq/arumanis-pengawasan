@@ -116,10 +116,9 @@ export default function LoginScreen() {
                   fontWeight: '800',
                   letterSpacing: 1,
                   color: colors.foreground,
-                  textTransform: 'uppercase',
                 }}
               >
-                Arumanis
+                arumanis
               </Text>
               <Text style={{ fontSize: 24, fontWeight: '900', color: colors.foreground, lineHeight: 28 }}>
                 Masuk Pengawas

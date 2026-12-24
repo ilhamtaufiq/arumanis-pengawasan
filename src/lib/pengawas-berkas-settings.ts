@@ -27,7 +27,7 @@ export function getSettingValue(settings: AppSettingLike[] | undefined, key: str
   return setting?.value || ''
 }
 
-/** Default off — harus diaktifkan admin di Arumanis. */
+/** Default off — harus diaktifkan admin di arumanis. */
 export function isPengawasBerkasJudulEnabled(
   settings: AppSettingLike[] | undefined,
   judul: PengawasSharedBerkasJudul,
