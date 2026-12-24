@@ -2,6 +2,12 @@ import * as XLSX from 'xlsx'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import type { Penerima } from '@/lib/types'
+import {
+  barisCatatanDisclaimerExcel,
+  DISCLAIMER_PDF_FOOTER_MM,
+  drawDisclaimerPdfFooter,
+} from '@/lib/disclaimer-laporan'
+import { unduhWorkbookExcel } from '@/lib/excel-disclaimer-footer'
 
 export type PenerimaExportRow = Pick<
   Penerima,
@@ -33,10 +39,10 @@ function toRows(data: PenerimaExportRow[]) {
   }))
 }
 
-export function exportPenerimaExcel(
+export async function exportPenerimaExcel(
   data: PenerimaExportRow[],
   options?: { pekerjaanName?: string; filename?: string },
-) {
+): Promise<void> {
   if (!data.length) {
     throw new Error('Tidak ada data penerima untuk diekspor')
   }
@@ -53,10 +59,15 @@ export function exportPenerimaExcel(
   ]
   const workbook = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Penerima')
+  // Disclaimer di sheet catatan terpisah agar struktur data sheet
+  // Penerima tidak berubah bila berkas diimpor ulang.
+  const catatan = XLSX.utils.aoa_to_sheet(barisCatatanDisclaimerExcel())
+  catatan['!cols'] = [{ wch: 120 }]
+  XLSX.utils.book_append_sheet(workbook, catatan, 'Catatan')
 
   const label = options?.pekerjaanName ? slugify(options.pekerjaanName) : 'pekerjaan'
   const filename = options?.filename ?? `Penerima_${label}_${dateStamp()}.xlsx`
-  XLSX.writeFile(workbook, filename)
+  await unduhWorkbookExcel(workbook, filename)
 }
 
 export function exportPenerimaPdf(
@@ -84,6 +95,7 @@ export function exportPenerimaPdf(
 
   autoTable(doc, {
     startY: 28,
+    margin: { left: 14, right: 14, bottom: DISCLAIMER_PDF_FOOTER_MM + 2 },
     head: [['No', 'Nama', 'NIK', 'Alamat', 'Jiwa', 'Tipe']],
     body: data.map((item, index) => [
       String(index + 1),
@@ -109,6 +121,17 @@ export function exportPenerimaPdf(
       5: { cellWidth: 28, halign: 'center' },
     },
   })
+
+  const totalPages = doc.getNumberOfPages()
+  for (let page = 1; page <= totalPages; page++) {
+    doc.setPage(page)
+    drawDisclaimerPdfFooter(doc, {
+      marginLeft: 14,
+      marginRight: 14,
+      pageLabel: `Halaman ${page} / ${totalPages}`,
+      printedAt: dateStamp(),
+    })
+  }
 
   const label = options?.pekerjaanName ? slugify(options.pekerjaanName) : 'pekerjaan'
   const filename = options?.filename ?? `Penerima_${label}_${dateStamp()}.pdf`

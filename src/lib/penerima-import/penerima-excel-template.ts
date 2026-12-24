@@ -9,6 +9,8 @@ import {
   type PenerimaImportProfile,
 } from './penerima-import-profile'
 import { FOTO_PROGRESS_LEVELS } from './foto-progress-levels'
+import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan'
+import { unduhWorkbookExcel } from '@/lib/excel-disclaimer-footer'
 
 function buildInfoRows(profile: PenerimaImportProfile) {
   return [
@@ -78,6 +80,8 @@ function buildGuideRows(profile: PenerimaImportProfile): string[][] {
       ['2. unit_index harus unik dari 1 sampai target baris.'],
       ['3. ZIP foto opsional; contoh nama: 001_0.jpg, 001_25.jpg, 001_50.jpg, 001_75.jpg, 001_100.jpg'],
       ['4. Kolom lama nama_file_foto masih diterima sebagai alias foto 0%.'],
+      [''],
+      [DISCLAIMER_LAPORAN],
     ]
   }
 
@@ -96,6 +100,8 @@ function buildGuideRows(profile: PenerimaImportProfile): string[][] {
     ['3. Isi baris sesuai jumlah unit/volume komponen.'],
     ['4. ZIP foto opsional; contoh: 001_0.jpg, 001_25.jpg, dst.'],
     ['5. Kolom lama nama_file_foto masih diterima sebagai alias foto 0%.'],
+    [''],
+    [DISCLAIMER_LAPORAN],
   ]
 }
 
@@ -135,21 +141,22 @@ function buildWorkbookForProfile(profile: PenerimaImportProfile): XLSX.WorkBook 
   return workbook
 }
 
-export function downloadPenerimaImportTemplate(output: Output): void {
+export async function downloadPenerimaImportTemplate(output: Output): Promise<void> {
   const profile = getPenerimaImportProfile(output)
   const workbook = buildWorkbookForProfile(profile)
   const slug = sanitizeSheetName(profile.komponen).replace(/\s+/g, '_').toLowerCase()
-  XLSX.writeFile(workbook, `template_import_${slug}.xlsx`)
+  // Footer cetak di semua sheet; struktur Data/Info untuk impor utuh.
+  await unduhWorkbookExcel(workbook, `template_import_${slug}.xlsx`)
 }
 
-export function downloadAllPenerimaImportTemplates(outputs: Output[]): void {
+export async function downloadAllPenerimaImportTemplates(outputs: Output[]): Promise<void> {
   if (outputs.length === 0) {
     return
   }
 
   if (outputs.length === 1) {
     const only = outputs[0]
-    if (only) downloadPenerimaImportTemplate(only)
+    if (only) await downloadPenerimaImportTemplate(only)
     return
   }
 
@@ -190,11 +197,13 @@ export function downloadAllPenerimaImportTemplates(outputs: Output[]): void {
     ['- komunal: butuh unit_index + koordinat/foto, tanpa nik/alamat/jiwa'],
     [''],
     ['Saat import di aplikasi, pilih komponen yang sama dengan sheet yang diisi.'],
+    [''],
+    [DISCLAIMER_LAPORAN],
   ])
   guideSheet['!cols'] = [{ wch: 90 }]
   XLSX.utils.book_append_sheet(workbook, guideSheet, 'Petunjuk')
 
-  XLSX.writeFile(workbook, 'template_import_semua_komponen.xlsx')
+  await unduhWorkbookExcel(workbook, 'template_import_semua_komponen.xlsx')
 }
 
 export { buildWorkbookForProfile }
