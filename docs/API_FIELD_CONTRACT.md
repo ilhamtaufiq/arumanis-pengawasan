@@ -63,7 +63,7 @@ Scope data: backend `byUserRole()` / assignment pengawas — filter FE **tidak**
 
 ## Batas domain (jangan dibawa ke pengawas)
 
-Fitur admin Arumanis **bukan** scope app ini kecuali diminta eksplisit:
+Fitur admin arumanis **bukan** scope app ini kecuali diminta eksplisit:
 
 - Data quality queue / action inbox admin
 - SPSE promote-draft staging

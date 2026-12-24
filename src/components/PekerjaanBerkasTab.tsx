@@ -244,7 +244,7 @@ export function PekerjaanBerkasTab({ pekerjaanId }: PekerjaanBerkasTabProps) {
               <h2>Berkas bersama</h2>
               <p>
                 Dokumen pekerjaan dengan judul {sharedJuduls.join(', ')} (diaktifkan admin di
-                Pengaturan Arumanis).
+                Pengaturan arumanis).
               </p>
             </div>
           </div>

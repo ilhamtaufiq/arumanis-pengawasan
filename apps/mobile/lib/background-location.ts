@@ -100,7 +100,7 @@ export async function startBackgroundLocationTracking(
           pausesUpdatesAutomatically: false,
           showsBackgroundLocationIndicator: true,
           foregroundService: {
-            notificationTitle: 'Arumanis Pengawasan',
+            notificationTitle: 'arumanis Pengawasan',
             notificationBody: 'Mengirim koordinat GPS untuk pengawasan lapangan.',
             notificationColor: '#ffcc00',
           },

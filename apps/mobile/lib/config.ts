@@ -36,7 +36,7 @@ export function formatNetworkFailureMessage(error: unknown, action = 'Terhubung 
 /**
  * Callback OAuth untuk app pengawas.
  * Native: deep link pengawas://oauth-callback
- * Web: origin app saat ini + /oauth-callback (bukan portal Arumanis)
+ * Web: origin app saat ini + /oauth-callback (bukan portal arumanis)
  */
 export function getOAuthCallbackUrl() {
   const fromEnv = process.env.EXPO_PUBLIC_OAUTH_CALLBACK_URL

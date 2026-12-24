@@ -47,7 +47,7 @@ export type StoryShareMeta = {
  * Layout diselaraskan dengan kegiatan lapangan (theme AMS):
  * - pill progress/slot
  * - keterangan di bawah pill (penerima / catatan) hanya jika ada
- * - foto besar, logo Arumanis + Bidang AMS + @bidang_ams
+ * - foto besar, logo arumanis + Bidang AMS + @bidang_ams
  */
 export function buildStoryShareMeta(foto: Foto, context: StoryShareContext): StoryShareMeta {
   const desa = context.desa?.trim() || ''
@@ -86,8 +86,8 @@ export function buildStoryShareMeta(foto: Foto, context: StoryShareContext): Sto
     koordinatLine: foto.koordinat?.trim() || 'Koordinat tidak tersedia',
     tanggalLine: formatDateTime(foto.created_at) || '-',
     brandLine: year
-      ? `ARUMANIS · Pengawasan · TA ${year}`
-      : 'ARUMANIS · Pengawasan Lapangan',
+      ? `arumanis · Pengawasan · TA ${year}`
+      : 'arumanis · Pengawasan Lapangan',
     /** Pill = slot progress foto (0% / 25% / …) */
     badge: `SLOT ${slot}`.toUpperCase(),
     theme: 'ams',

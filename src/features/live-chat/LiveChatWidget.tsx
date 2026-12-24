@@ -21,7 +21,7 @@ function LiveChatMessageList({
         <Headphones size={36} />
         <p className="live-chat-empty__title">Hubungi Admin</p>
         <p className="live-chat-empty__text">
-          Kirim pesan dan tim admin Arumanis akan membalas melalui live chat ini.
+          Kirim pesan dan tim admin arumanis akan membalas melalui live chat ini.
         </p>
       </div>
     )
@@ -76,7 +76,7 @@ export function LiveChatWidget({ user }: { user: AuthUser }) {
               <div>
                 <div className="live-chat-panel__title">Live Chat Admin</div>
                 <div className="live-chat-panel__subtitle">
-                  {chat.isAdmin ? 'Balas pesan pengguna' : 'Tim admin Arumanis'}
+                  {chat.isAdmin ? 'Balas pesan pengguna' : 'Tim admin arumanis'}
                 </div>
               </div>
             </div>

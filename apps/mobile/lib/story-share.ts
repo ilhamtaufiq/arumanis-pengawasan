@@ -18,7 +18,7 @@ function formatShareCaption(
   lines: Array<string | null | undefined>,
 ): string {
   const body = lines.map((line) => (line ?? '').trim()).filter(Boolean).join('\n')
-  return [title.trim(), body, 'ARUMANIS · Pengawasan Lapangan'].filter(Boolean).join('\n')
+  return [title.trim(), body, 'arumanis · Pengawasan Lapangan'].filter(Boolean).join('\n')
 }
 
 /** Caption teks untuk salin (bukan digabung ke file). Selaras kegiatan lapangan. */

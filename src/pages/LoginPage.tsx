@@ -17,8 +17,8 @@ import {
 
 /**
  * SSO bootstrap — no local password form.
- * Entry from Arumanis: /pengawasan/login?code=... or legacy ?token=...
- * Without credentials: redirect to Arumanis /sign-in.
+ * Entry from arumanis: /pengawasan/login?code=... or legacy ?token=...
+ * Without credentials: redirect to arumanis /sign-in.
  */
 export function LoginPage() {
   const queryClient = useQueryClient()
@@ -130,10 +130,10 @@ export function LoginPage() {
     return (
       <AuthShell>
         <Surface className="auth-card">
-          <div className="auth-eyebrow">Arumanis Pengawasan</div>
+          <div className="auth-eyebrow">arumanis Pengawasan</div>
           <h1 className="auth-title">Masuk</h1>
           <p className="auth-description">
-            Masuk dengan akun APIAMIS yang sama seperti di Arumanis. Data pengguna diambil
+            Masuk dengan akun APIAMIS yang sama seperti di arumanis. Data pengguna diambil
             langsung dari APIAMIS.
           </p>
           <form
@@ -173,7 +173,7 @@ export function LoginPage() {
           </form>
           <p className="auth-description">
             Atau masuk melalui{' '}
-            <a href={getMainAppSignInUrl(getPengawasPublicPath(from))}>portal Arumanis</a>{' '}
+            <a href={getMainAppSignInUrl(getPengawasPublicPath(from))}>portal arumanis</a>{' '}
             (SSO).
           </p>
         </Surface>
@@ -185,9 +185,9 @@ export function LoginPage() {
     return (
       <AuthShell>
         <Surface className="auth-card auth-card--loading">
-          <div className="auth-eyebrow">Arumanis</div>
+          <div className="auth-eyebrow">arumanis</div>
           <div className="auth-title">Menyinkronkan sesi SSO...</div>
-          <div className="auth-description">Sedang menautkan sesi login dari Arumanis ke panel pengawasan.</div>
+          <div className="auth-description">Sedang menautkan sesi login dari arumanis ke panel pengawasan.</div>
         </Surface>
       </AuthShell>
     )
@@ -197,7 +197,7 @@ export function LoginPage() {
     return (
       <AuthShell>
         <Surface className="auth-card">
-          <div className="auth-eyebrow">Arumanis</div>
+          <div className="auth-eyebrow">arumanis</div>
           <h1 className="auth-title">Gagal menyinkronkan sesi</h1>
           <p className="auth-description">{error}</p>
           <div className="pagination-actions pagination-actions--start">
@@ -217,7 +217,7 @@ export function LoginPage() {
           </div>
           <p className="auth-description">
             Silakan masuk ulang melalui{' '}
-            <a href={getMainAppSignInUrl(getPengawasPublicPath(from))}>Arumanis</a>.
+            <a href={getMainAppSignInUrl(getPengawasPublicPath(from))}>arumanis</a>.
           </p>
         </Surface>
       </AuthShell>
@@ -252,7 +252,7 @@ function AuthShell({ children }: { children: React.ReactNode }) {
       <div className="login-wrap">
         <section className="login-art" aria-hidden="true">
           <img src={logoSrc} alt="" className="login-art__logo" />
-          <div className="login-art__title">Arumanis Pengawasan</div>
+          <div className="login-art__title">arumanis Pengawasan</div>
           <p className="login-art__copy">
             Panel pengawas lapangan Air Minum &amp; Sanitasi Kabupaten Cianjur — pantau paket,
             foto GPS, progress, dan tiket dalam satu tempat.

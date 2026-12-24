@@ -675,7 +675,7 @@ export function WelcomeModal({
             <div className="brand-logo-wrapper welcome-modal-logo-wrap">
               <img
                 src={arumanisLogoSrc}
-                alt="Arumanis"
+                alt="arumanis"
                 className="brand-logo welcome-modal-logo"
                 onError={(event) => {
                   event.currentTarget.style.display = 'none'
@@ -683,7 +683,7 @@ export function WelcomeModal({
               />
             </div>
             <div className="welcome-modal-intro">
-              <div className="welcome-modal-eyebrow">Arumanis • Air Minum &amp; Sanitasi</div>
+              <div className="welcome-modal-eyebrow">arumanis • Air Minum &amp; Sanitasi</div>
               <h2 id="welcome-modal-title" className="welcome-modal-title">
                 Selamat datang,
                 <span className="welcome-modal-name">{userName}</span>

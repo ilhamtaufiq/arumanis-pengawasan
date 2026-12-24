@@ -110,7 +110,7 @@ type ApiListEnvelope<T> = { data: T[]; links?: unknown; meta?: unknown }
 - Baca [docs/API_FIELD_CONTRACT.md](docs/API_FIELD_CONTRACT.md) sebelum menambah type atau menampilkan lokasi.
 - **Wilayah:** API memakai `nama_kecamatan` / `nama_desa`; kolom DB `n_kec` / `n_desa`. Selalu lewat helper `@pengawas/shared/wilayah-fields` (`getKecamatanName`, `getDesaName`, `formatPekerjaanLokasi`) — jangan hardcode salah satu alias saja.
 - Shared package (`packages/shared`) dipakai **web + mobile**. Ubah kontrak display di shared, bukan duplikasi di masing-masing app.
-- Jangan port fitur admin Arumanis (data-quality, SPSE promote, WA bridge admin, document register admin) ke pengawas tanpa permintaan eksplisit.
+- Jangan port fitur admin arumanis (data-quality, SPSE promote, WA bridge admin, document register admin) ke pengawas tanpa permintaan eksplisit.
 
 ## Pola Kode
 

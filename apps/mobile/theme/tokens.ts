@@ -1,4 +1,4 @@
-/** Token visual dari DESAIN.md — Neobrutalism Arumanis Pengawasan */
+/** Token visual dari DESAIN.md — Neobrutalism arumanis Pengawasan */
 export const colors = {
   background: '#fff7e6',
   foreground: '#111111',
