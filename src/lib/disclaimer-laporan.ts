@@ -66,12 +66,13 @@ export function drawDisclaimerPdfFooter(
 /**
  * Baris catatan disclaimer untuk sheet Excel.
  *
- * Redaksi ini 315 karakter, melebihi batas footer cetak Excel
- * (255 karakter termasuk kode format), dan SheetJS Community Edition
- * yang dipakai repo ini tidak menulis headerFooter. Karena itu
- * disclaimer Excel ditulis sebagai catatan terbaca di sheet, bukan
- * dipaksakan ke oddFooter yang akan terpotong atau memicu perbaikan
- * berkas di Excel.
+ * Selain catatan terbaca ini, setiap berkas Excel juga membawa
+ * redaksi yang sama sebagai footer cetak (oddFooter) di semua sheet
+ * lewat injeksi XML di excel-disclaimer-footer.ts. Redaksi 315
+ * karakter melebihi batas footer cetak Microsoft Excel (255
+ * karakter termasuk kode format), sehingga Excel mungkin memotong
+ * tampilan footer saat mencetak; LibreOffice menampilkan redaksi
+ * utuh. Catatan di sheet ini adalah jaminan terbaca.
  */
 export function barisCatatanDisclaimerExcel(): string[][] {
     return [[DISCLAIMER_LAPORAN]]

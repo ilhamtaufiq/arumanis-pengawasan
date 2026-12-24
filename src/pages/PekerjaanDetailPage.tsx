@@ -783,7 +783,7 @@ export function PekerjaanDetailPage() {
     setActiveTab('penerima')
   }
 
-  function handleExportPenerima(format: 'excel' | 'pdf') {
+  async function handleExportPenerima(format: 'excel' | 'pdf') {
     if (!penerimaList.length) {
       alert('Tidak ada data penerima untuk diekspor')
       return
@@ -794,7 +794,7 @@ export function PekerjaanDetailPage() {
         ? { pekerjaanName: pekerjaan.nama_paket }
         : undefined
       if (format === 'excel') {
-        exportPenerimaExcel(penerimaList, options)
+        await exportPenerimaExcel(penerimaList, options)
       } else {
         exportPenerimaPdf(penerimaList, options)
       }

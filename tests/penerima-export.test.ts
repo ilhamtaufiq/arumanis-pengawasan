@@ -12,8 +12,19 @@ mock.module('xlsx', () => {
   return {
     utils,
     writeFile: mock(() => undefined),
+    write: mock(() => new ArrayBuffer(0)),
   }
 })
+
+mock.module('jszip', () => ({
+  default: {
+    loadAsync: async () => ({
+      files: {},
+      file: () => null,
+      generateAsync: async () => new Blob([]),
+    }),
+  },
+}))
 
 mock.module('jspdf', () => {
   class jsPDF {
@@ -63,18 +74,18 @@ const sample = [
 ]
 
 describe('exportPenerima (pengawas)', () => {
-  it('throws when data empty (excel)', () => {
-    expect(() => exportPenerimaExcel([])).toThrow('Tidak ada data penerima')
+  it('throws when data empty (excel)', async () => {
+    await expect(exportPenerimaExcel([])).rejects.toThrow('Tidak ada data penerima')
   })
 
   it('throws when data empty (pdf)', () => {
     expect(() => exportPenerimaPdf([])).toThrow('Tidak ada data penerima')
   })
 
-  it('exports excel without throwing', () => {
-    expect(() =>
+  it('exports excel without throwing', async () => {
+    await expect(
       exportPenerimaExcel(sample, { pekerjaanName: 'Paket SR Desa Contoh' }),
-    ).not.toThrow()
+    ).resolves.toBeUndefined()
   })
 
   it('exports pdf without throwing', () => {

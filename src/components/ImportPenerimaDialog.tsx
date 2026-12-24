@@ -288,8 +288,9 @@ export function ImportPenerimaDialog({
                 disabled={!selectedOutput || importing}
                 onClick={() => {
                   if (!selectedOutput) return
-                  downloadPenerimaImportTemplate(selectedOutput)
-                  setFeedback({ tone: 'success', message: 'Template komponen berhasil diunduh' })
+                  void downloadPenerimaImportTemplate(selectedOutput).then(() =>
+                    setFeedback({ tone: 'success', message: 'Template komponen berhasil diunduh' }),
+                  )
                 }}
               >
                 <Download size={14} />
@@ -301,8 +302,9 @@ export function ImportPenerimaDialog({
                 size="sm"
                 disabled={outputs.length === 0 || importing}
                 onClick={() => {
-                  downloadAllPenerimaImportTemplates(outputs)
-                  setFeedback({ tone: 'success', message: 'Template semua komponen berhasil diunduh' })
+                  void downloadAllPenerimaImportTemplates(outputs).then(() =>
+                    setFeedback({ tone: 'success', message: 'Template semua komponen berhasil diunduh' }),
+                  )
                 }}
               >
                 <Download size={14} />

@@ -6,6 +6,7 @@ import type { ProgressReportData } from './types';
 import type { DpaData } from './signature';
 import { formatDateSafe } from './date-helpers';
 import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan';
+import { unduhWorkbookExcel } from '@/lib/excel-disclaimer-footer';
 
 interface ExcelGeneratorParams {
     report: ProgressReportData;
@@ -46,7 +47,7 @@ function weekRealisasi(
 /**
  * Generate Excel file for progress report
  */
-export function generateExcel({ report, weekCount, dpaData, fileName }: ExcelGeneratorParams): void {
+export async function generateExcel({ report, weekCount, dpaData, fileName }: ExcelGeneratorParams): Promise<void> {
     const workbook = XLSX.utils.book_new();
 
     // Calculate total RAB
@@ -345,5 +346,5 @@ export function generateExcel({ report, weekCount, dpaData, fileName }: ExcelGen
     const safeName =
         fileName ||
         `Laporan_Mingguan_${report.pekerjaan.nama?.replace(/\s+/g, '_') || 'progress'}.xlsx`;
-    XLSX.writeFile(workbook, safeName.endsWith('.xlsx') ? safeName : `${safeName}.xlsx`);
+    await unduhWorkbookExcel(workbook, safeName.endsWith('.xlsx') ? safeName : `${safeName}.xlsx`);
 }

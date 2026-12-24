@@ -7,6 +7,7 @@ import {
   DISCLAIMER_PDF_FOOTER_MM,
   drawDisclaimerPdfFooter,
 } from '@/lib/disclaimer-laporan'
+import { unduhWorkbookExcel } from '@/lib/excel-disclaimer-footer'
 
 export type PenerimaExportRow = Pick<
   Penerima,
@@ -38,10 +39,10 @@ function toRows(data: PenerimaExportRow[]) {
   }))
 }
 
-export function exportPenerimaExcel(
+export async function exportPenerimaExcel(
   data: PenerimaExportRow[],
   options?: { pekerjaanName?: string; filename?: string },
-) {
+): Promise<void> {
   if (!data.length) {
     throw new Error('Tidak ada data penerima untuk diekspor')
   }
@@ -66,7 +67,7 @@ export function exportPenerimaExcel(
 
   const label = options?.pekerjaanName ? slugify(options.pekerjaanName) : 'pekerjaan'
   const filename = options?.filename ?? `Penerima_${label}_${dateStamp()}.xlsx`
-  XLSX.writeFile(workbook, filename)
+  await unduhWorkbookExcel(workbook, filename)
 }
 
 export function exportPenerimaPdf(

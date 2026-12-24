@@ -10,6 +10,7 @@ import {
 } from './penerima-import-profile'
 import { FOTO_PROGRESS_LEVELS } from './foto-progress-levels'
 import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan'
+import { unduhWorkbookExcel } from '@/lib/excel-disclaimer-footer'
 
 function buildInfoRows(profile: PenerimaImportProfile) {
   return [
@@ -140,21 +141,22 @@ function buildWorkbookForProfile(profile: PenerimaImportProfile): XLSX.WorkBook 
   return workbook
 }
 
-export function downloadPenerimaImportTemplate(output: Output): void {
+export async function downloadPenerimaImportTemplate(output: Output): Promise<void> {
   const profile = getPenerimaImportProfile(output)
   const workbook = buildWorkbookForProfile(profile)
   const slug = sanitizeSheetName(profile.komponen).replace(/\s+/g, '_').toLowerCase()
-  XLSX.writeFile(workbook, `template_import_${slug}.xlsx`)
+  // Footer cetak di semua sheet; struktur Data/Info untuk impor utuh.
+  await unduhWorkbookExcel(workbook, `template_import_${slug}.xlsx`)
 }
 
-export function downloadAllPenerimaImportTemplates(outputs: Output[]): void {
+export async function downloadAllPenerimaImportTemplates(outputs: Output[]): Promise<void> {
   if (outputs.length === 0) {
     return
   }
 
   if (outputs.length === 1) {
     const only = outputs[0]
-    if (only) downloadPenerimaImportTemplate(only)
+    if (only) await downloadPenerimaImportTemplate(only)
     return
   }
 
@@ -201,7 +203,7 @@ export function downloadAllPenerimaImportTemplates(outputs: Output[]): void {
   guideSheet['!cols'] = [{ wch: 90 }]
   XLSX.utils.book_append_sheet(workbook, guideSheet, 'Petunjuk')
 
-  XLSX.writeFile(workbook, 'template_import_semua_komponen.xlsx')
+  await unduhWorkbookExcel(workbook, 'template_import_semua_komponen.xlsx')
 }
 
 export { buildWorkbookForProfile }

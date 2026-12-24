@@ -207,7 +207,7 @@ export function ExportLaporanDialog({
     }
   }
 
-  function handleExportExcel() {
+  async function handleExportExcel() {
     if (!signatureData || !dpaData) return
     if (hasUnsavedEdits) {
       const ok = window.confirm(
@@ -224,7 +224,7 @@ export function ExportLaporanDialog({
     setExporting(true)
     try {
       persistFields()
-      generateExcel({
+      await generateExcel({
         report: payload,
         weekCount: getExportWeekCount(),
         dpaData,
