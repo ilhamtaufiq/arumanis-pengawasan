@@ -9,6 +9,7 @@ import {
   type PenerimaImportProfile,
 } from './penerima-import-profile'
 import { FOTO_PROGRESS_LEVELS } from './foto-progress-levels'
+import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan'
 
 function buildInfoRows(profile: PenerimaImportProfile) {
   return [
@@ -78,6 +79,8 @@ function buildGuideRows(profile: PenerimaImportProfile): string[][] {
       ['2. unit_index harus unik dari 1 sampai target baris.'],
       ['3. ZIP foto opsional; contoh nama: 001_0.jpg, 001_25.jpg, 001_50.jpg, 001_75.jpg, 001_100.jpg'],
       ['4. Kolom lama nama_file_foto masih diterima sebagai alias foto 0%.'],
+      [''],
+      [DISCLAIMER_LAPORAN],
     ]
   }
 
@@ -96,6 +99,8 @@ function buildGuideRows(profile: PenerimaImportProfile): string[][] {
     ['3. Isi baris sesuai jumlah unit/volume komponen.'],
     ['4. ZIP foto opsional; contoh: 001_0.jpg, 001_25.jpg, dst.'],
     ['5. Kolom lama nama_file_foto masih diterima sebagai alias foto 0%.'],
+    [''],
+    [DISCLAIMER_LAPORAN],
   ]
 }
 
@@ -190,6 +195,8 @@ export function downloadAllPenerimaImportTemplates(outputs: Output[]): void {
     ['- komunal: butuh unit_index + koordinat/foto, tanpa nik/alamat/jiwa'],
     [''],
     ['Saat import di aplikasi, pilih komponen yang sama dengan sheet yang diisi.'],
+    [''],
+    [DISCLAIMER_LAPORAN],
   ])
   guideSheet['!cols'] = [{ wch: 90 }]
   XLSX.utils.book_append_sheet(workbook, guideSheet, 'Petunjuk')

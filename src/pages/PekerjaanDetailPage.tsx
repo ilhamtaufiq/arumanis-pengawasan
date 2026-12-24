@@ -31,6 +31,7 @@ import { KontrakAddendumTab } from '@/components/KontrakAddendumTab'
 import { PekerjaanProgressEstimasiTab } from '@/components/PekerjaanProgressEstimasiTab'
 import { extractCoordinates } from '@/lib/image-gps-utils'
 import { formatKoordinatDisplay, hasParsableKoordinat } from '@/lib/koordinat-utils'
+import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan'
 import { resolveFotoStatus, statusFotoText, statusFotoTone } from '@/lib/foto-status'
 import {
   isFotoKoordinatInvalid,
@@ -1264,7 +1265,7 @@ export function PekerjaanDetailPage() {
             <h2>Dokumentasi Foto - ${pekerjaan?.nama_paket || 'Pekerjaan'}</h2>
           </div>
           ${photoPages}
-          <div class="footer">Dicetak pada: ${today} | Total: ${totalPhotos} foto</div>
+          <div class="footer">${DISCLAIMER_LAPORAN}<br/>Dicetak pada: ${today} | Total: ${totalPhotos} foto</div>
           <script>window.onload = function() { setTimeout(function() { window.print(); }, 500); };</script>
         </body>
         </html>
@@ -1328,7 +1329,7 @@ export function PekerjaanDetailPage() {
             </thead>
             <tbody>${tableRows}</tbody>
           </table>
-          <div class="footer">Dicetak pada: ${today}</div>
+          <div class="footer">${DISCLAIMER_LAPORAN}<br/>Dicetak pada: ${today}</div>
           <script>window.onload = function() { setTimeout(function() { window.print(); }, 500); };</script>
         </body>
         </html>

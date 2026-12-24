@@ -5,6 +5,7 @@ import * as XLSX from 'xlsx';
 import type { ProgressReportData } from './types';
 import type { DpaData } from './signature';
 import { formatDateSafe } from './date-helpers';
+import { DISCLAIMER_LAPORAN } from '@/lib/disclaimer-laporan';
 
 interface ExcelGeneratorParams {
     report: ProgressReportData;
@@ -141,6 +142,8 @@ export function generateExcel({ report, weekCount, dpaData, fileName }: ExcelGen
     }
     sheet1Data.push(totalRow1);
 
+    sheet1Data.push([]);
+    sheet1Data.push([DISCLAIMER_LAPORAN]);
     const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
     XLSX.utils.book_append_sheet(workbook, ws1, 'Uraian Laporan');
 
@@ -242,6 +245,8 @@ export function generateExcel({ report, weekCount, dpaData, fileName }: ExcelGen
     sheet2Data.push(['PRESTASI RENCANA S/D MINGGU INI', `${Math.round(totalRencanaSampai).toFixed(2)} %`]);
     sheet2Data.push(['DEVIASI S/D MINGGU INI', `${Math.round(deviasi).toFixed(2)} %`]);
 
+    sheet2Data.push([]);
+    sheet2Data.push([DISCLAIMER_LAPORAN]);
     const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
     XLSX.utils.book_append_sheet(workbook, ws2, 'Rekapitulasi');
 
@@ -331,6 +336,8 @@ export function generateExcel({ report, weekCount, dpaData, fileName }: ExcelGen
         grandTotalBobotHasil.toFixed(2)
     ]);
 
+    sheet3Data.push([]);
+    sheet3Data.push([DISCLAIMER_LAPORAN]);
     const ws3 = XLSX.utils.aoa_to_sheet(sheet3Data);
     XLSX.utils.book_append_sheet(workbook, ws3, 'Laporan Kemajuan');
 

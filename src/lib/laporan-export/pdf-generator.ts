@@ -15,6 +15,7 @@ import {
     getWaktuPelaksanaan as getWaktuPelaksanaanHelper,
     resolveKontrakStartDate,
 } from './date-helpers'
+import { drawDisclaimerPdfFooter } from '@/lib/disclaimer-laporan'
 
 type PdfCell =
     | string
@@ -627,9 +628,9 @@ function drawLaporanMingguanCover(
         ? options.progressTotal.toFixed(2)
         : '0.00'
     const stripH = 16
-    // Pastikan muat di atas footer cover
-    if (y + stripH > pageH - 16) {
-        y = pageH - 16 - stripH
+    // Pastikan muat di atas footer disclaimer cover
+    if (y + stripH > pageH - PDF_REPORT_FOOTER_MM - 4) {
+        y = pageH - PDF_REPORT_FOOTER_MM - 4 - stripH
     }
     doc.setFillColor(239, 246, 255)
     doc.setDrawColor(...COLORS.primary)
@@ -651,19 +652,13 @@ function drawLaporanMingguanCover(
         align: 'center',
     })
 
-    // Bottom note
-    doc.setDrawColor(...COLORS.primary)
-    doc.setLineWidth(0.3)
-    doc.line(left + 40, pageH - 10, right - 40, pageH - 10)
-    doc.setFontSize(7)
-    doc.setTextColor(...COLORS.muted)
-    doc.text(
-        'Dokumen ini dihasilkan dari aplikasi Arumanis · Bidang Air Minum dan Sanitasi · Disperkim Cianjur',
-        centerX,
-        pageH - 6,
-        { align: 'center' },
-    )
-    doc.setTextColor(0)
+    // Footer cover: disclaimer yang sama dengan halaman isi
+    drawDisclaimerPdfFooter(doc, {
+        marginLeft: MARGIN.left,
+        marginRight: MARGIN.right,
+        lineColor: COLORS.primary,
+        textColor: COLORS.muted,
+    })
 }
 
 export const generatePdf = async ({
