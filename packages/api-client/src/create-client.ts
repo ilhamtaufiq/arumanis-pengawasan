@@ -6,6 +6,8 @@ import type {
   DashboardStats,
   DocumentRegister,
   Foto,
+  GeneratePaketPayload,
+  GeneratePaketPrefill,
   KontrakAddendum,
   KontrakAddendumRegisterGapResponse,
   KontrakDetail,
@@ -53,7 +55,7 @@ function unwrapProgressEstimasiResponse(payload: unknown): PekerjaanProgressEsti
 }
 
 export function createApiClient(config: ApiClientConfig) {
-  const { requestApi } = createHttpTransport(config)
+  const { requestApi, requestApiBlob } = createHttpTransport(config)
 
   return {
     getPaginationMeta,
@@ -584,6 +586,30 @@ export function createApiClient(config: ApiClientConfig) {
       })
 
       return unwrapEntity<KontrakAddendum>(payload)
+    },
+
+    /** Isian awal form generate paket addendum (nilai sistem, kosong = null). */
+    async getGeneratePaketPrefill(addendumId: number | string) {
+      const payload = await requestApi<ApiEnvelope<GeneratePaketPrefill> | GeneratePaketPrefill>(
+        `/kontrak-addendums/${addendumId}/generate-paket/prefill`,
+      )
+      return unwrapEntity<GeneratePaketPrefill>(payload)
+    },
+
+    /**
+     * Generate paket addendum menjadi xlsx untuk diunduh. Payload override
+     * hanya berlaku untuk berkas hasil; data addendum tidak diubah backend.
+     */
+    async generatePaketAddendum(addendumId: number | string, input: GeneratePaketPayload = {}) {
+      return requestApiBlob(`/kontrak-addendums/${addendumId}/generate-paket`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/json',
+        },
+      })
     },
 
     async getNotifications(unreadOnly = false, page = 1): Promise<NotificationListResult> {

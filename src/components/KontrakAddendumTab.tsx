@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ChevronDown, ExternalLink, FileText, Send, Trash2, Upload, Wand2 } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ExternalLink, FileSpreadsheet, FileText, Send, Trash2, Upload, Wand2 } from 'lucide-react'
+import { GeneratePaketAddendumDialog } from '@/components/GeneratePaketAddendumDialog'
 import {
   cancelAddendumNumberReservations,
   createKontrakAddendum,
@@ -198,6 +199,8 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
   const [generateError, setGenerateError] = useState<string | null>(null)
   const [expandedNumbersId, setExpandedNumbersId] = useState<string | null>(null)
   const [uploadTargetId, setUploadTargetId] = useState<number | null>(null)
+  // Addendum yang dialog generate paketnya sedang dibuka (null = tertutup).
+  const [paketAddendum, setPaketAddendum] = useState<{ id: number; ke: number } | null>(null)
   const [uploadMeta, setUploadMeta] = useState<Record<string, { nomor?: string; tanggal?: string }>>({})
 
   const kontrakQuery = useQuery({
@@ -843,6 +846,20 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                         ) : (
                           <span className="hint-text">—</span>
                         )}
+                        {addendum && (
+                          <Button
+                            type="button"
+                            variant="neutral"
+                            size="sm"
+                            aria-label={`Generate Paket Addendum ke-${addendum.addendum_ke}`}
+                            onClick={() =>
+                              setPaketAddendum({ id: addendum.id, ke: addendum.addendum_ke })
+                            }
+                          >
+                            <FileSpreadsheet size={14} />
+                            Generate Paket Addendum
+                          </Button>
+                        )}
                         {addendum && canEditAddendum(addendum) && (
                           <Button
                             type="button"
@@ -1487,6 +1504,15 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
           </p>
         )}
       </div>
+
+      {paketAddendum ? (
+        <GeneratePaketAddendumDialog
+          key={paketAddendum.id}
+          addendumId={paketAddendum.id}
+          addendumKe={paketAddendum.ke}
+          onClose={() => setPaketAddendum(null)}
+        />
+      ) : null}
     </div>
   )
 }
