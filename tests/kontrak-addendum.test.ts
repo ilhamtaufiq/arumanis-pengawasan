@@ -3,6 +3,7 @@ import {
   buildKontrakAddendumEditPayload,
   buildKontrakAddendumPayload,
   canEditAddendum,
+  defaultJenisNomorAddendum,
   getAddendumChecklist,
   getAddendumMissingAttachmentLabels,
   getAddendumStatusLabel,
@@ -246,5 +247,18 @@ describe('kontrak addendum helpers', () => {
     expect(validateAddendumForm({ ...base, nilai_kontrak_sesudah: -1 })).toContain(
       'Nilai kontrak tidak boleh negatif.',
     )
+  })
+
+  test('defaultJenisNomorAddendum mengikuti awalan klasifikasi nomor kontrak induk', () => {
+    // Tender/seleksi: klasifikasi 000.3.3/ pada nomor induk mana pun.
+    expect(defaultJenisNomorAddendum({ spk: '000.3.3/12/DISPERKIM-AMS/2027' })).toBe('Add-T')
+    expect(defaultJenisNomorAddendum({ spk: ' 000.3.3/12/DISPERKIM-AMS/2027' })).toBe('Add-T')
+    expect(
+      defaultJenisNomorAddendum({ spk: '000.3.2/12/DISPERKIM-AMS/2027', spmk: '000.3.3/9/2027' }),
+    ).toBe('Add-T')
+    // Pengadaan langsung dan kontrak tanpa sinyal nomor tetap Add.
+    expect(defaultJenisNomorAddendum({ spk: '000.3.2/12/DISPERKIM-AMS/2027' })).toBe('Add')
+    expect(defaultJenisNomorAddendum({ spk: null })).toBe('Add')
+    expect(defaultJenisNomorAddendum({})).toBe('Add')
   })
 })

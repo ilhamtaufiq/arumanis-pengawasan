@@ -55,6 +55,39 @@ export const KONTRAK_ADDENDUM_ATTACHMENT_TYPES: Record<KontrakAddendumAttachment
   surat_perintah_pelaksanaan: 'Surat Perintah Pelaksanaan (PPK)',
 }
 
+/**
+ * Kode jenis nomor addendum (penomoran satu pintu), sama dengan arumanis:
+ * Add untuk pengadaan langsung, Add-T untuk tender/seleksi. Dikirim sebagai
+ * jenis_kode ke backend dan menjadi penentu akhir; tanpa itu backend
+ * menurunkan jenisnya dari kontrak induk.
+ */
+export type KodeJenisNomorAddendum = 'Add' | 'Add-T'
+
+export const KONTRAK_ADDENDUM_JENIS_NOMOR_OPTIONS: Array<{
+  value: KodeJenisNomorAddendum
+  label: string
+}> = [
+  { value: 'Add', label: 'Add — Pengadaan Langsung' },
+  { value: 'Add-T', label: 'Add-T — Tender/Seleksi' },
+]
+
+/**
+ * Default jenis nomor addendum mengikuti kontrak induk, meniru aturan
+ * arumanis: nomor induk berawalan klasifikasi 000.3.3/ adalah
+ * tender/seleksi, selain itu pengadaan langsung. Tipe kontrak pengawasan
+ * saat ini hanya membawa nomor spk; sppbj/spmk diterima bila kelak tersedia.
+ */
+export function defaultJenisNomorAddendum(kontrak: {
+  spk?: string | null
+  sppbj?: string | null
+  spmk?: string | null
+}): KodeJenisNomorAddendum {
+  const tender = [kontrak.spk, kontrak.sppbj, kontrak.spmk].some((nomor) =>
+    nomor?.trim().startsWith('000.3.3/'),
+  )
+  return tender ? 'Add-T' : 'Add'
+}
+
 export const KONTRAK_ADDENDUM_JENIS_OPTIONS = [
   { value: 'teknis', label: 'Teknis' },
   { value: 'biaya', label: 'Biaya' },
