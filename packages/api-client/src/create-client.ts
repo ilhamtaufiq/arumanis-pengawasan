@@ -463,7 +463,10 @@ export function createApiClient(config: ApiClientConfig) {
       return unwrapEntity<DocumentRegister[]>(payload)
     },
 
-    async generateAddendumNumbers(kontrakId: number | string, input: { tanggal: string; count: number }) {
+    async generateAddendumNumbers(
+      kontrakId: number | string,
+      input: { tanggal: string; count: number; jenis_kode?: 'Add' | 'Add-T' },
+    ) {
       const payload = await requestApi<
         ApiEnvelope<{ numbers: string[]; ledger_ids?: number[] }> | { numbers: string[]; ledger_ids?: number[] }
       >(`/kontrak/${kontrakId}/addendum-numbers`, {

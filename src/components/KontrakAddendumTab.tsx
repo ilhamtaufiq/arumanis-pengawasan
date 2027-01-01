@@ -22,6 +22,7 @@ import {
   ADDENDUM_STATUS_TONES,
   canEditAddendum,
   canSubmitAddendum,
+  defaultJenisNomorAddendum,
   getAddendumChecklist,
   getAddendumMissingAttachmentLabels,
   getAddendumStatusLabel,
@@ -34,8 +35,10 @@ import {
   isAddendumIncomplete,
   isAddendumReadyToSubmit,
   KONTRAK_ADDENDUM_ATTACHMENT_TYPES,
+  KONTRAK_ADDENDUM_JENIS_NOMOR_OPTIONS,
   KONTRAK_ADDENDUM_JENIS_OPTIONS,
   validateAddendumForm,
+  type KodeJenisNomorAddendum,
 } from '@/lib/kontrak-addendum'
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
 import type {
@@ -187,6 +190,9 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
   const [form, setForm] = useState<KontrakAddendumPayload | null>(null)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [attachments, setAttachments] = useState(emptyAttachments())
+  // Jenis nomor addendum; default mengikuti kontrak induk saat form dibuka,
+  // pilihan pengawas menjadi penentu akhir yang dikirim ke backend.
+  const [jenisNomor, setJenisNomor] = useState<KodeJenisNomorAddendum>('Add')
   const [generatedNumbers, setGeneratedNumbers] = useState<string[]>([])
   const [generatedLedgerIds, setGeneratedLedgerIds] = useState<number[]>([])
   const [generateError, setGenerateError] = useState<string | null>(null)
@@ -388,6 +394,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
       return generateAddendumNumbers(kontrak.id, {
         tanggal,
         count: 1 + Object.keys(KONTRAK_ADDENDUM_ATTACHMENT_TYPES).length,
+        jenis_kode: jenisNomor,
       })
     },
     onSuccess: (result) => {
@@ -420,6 +427,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
   const openForm = (gap?: KontrakAddendumRegisterGap) => {
     if (!kontrak) return
     void cancelGeneratedReservation()
+    setJenisNomor(defaultJenisNomorAddendum(kontrak))
     const baseForm = buildDefaultForm(kontrak)
 
     setForm(
@@ -449,6 +457,7 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
 
   const openEdit = (addendum: KontrakAddendum) => {
     void cancelGeneratedReservation()
+    if (kontrak) setJenisNomor(defaultJenisNomorAddendum(kontrak))
     setEditingId(addendum.id)
     setForm({
       addendum_ke: addendum.addendum_ke,
@@ -1316,6 +1325,31 @@ export function KontrakAddendumTab({ pekerjaanId, kontrakId }: KontrakAddendumTa
                 </p>
               </div>
             </div>
+
+            <div className="neo-form-grid">
+              <FieldGroup label="Jenis Nomor Addendum">
+                <select
+                  className="neo-input"
+                  aria-label="Jenis Nomor Addendum"
+                  value={jenisNomor}
+                  disabled={generateMutation.isPending || formPending}
+                  onChange={(event) =>
+                    setJenisNomor(event.target.value as KodeJenisNomorAddendum)
+                  }
+                >
+                  {KONTRAK_ADDENDUM_JENIS_NOMOR_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </FieldGroup>
+            </div>
+            <p className="hint-text">
+              Default mengikuti kontrak induk: nomor berawalan 000.3.3/ berarti tender/seleksi
+              (Add-T), selain itu pengadaan langsung (Add). Ubah bila jenis kontrak induk tidak
+              terbaca dari nomornya.
+            </p>
 
             <div className="neo-form-actions">
               <Button
