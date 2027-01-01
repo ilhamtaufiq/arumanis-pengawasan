@@ -49,7 +49,9 @@ async function buildHeaders(
   getAuthHeader?: ApiClientConfig['getAuthHeader'],
 ) {
   const next = new Headers(headers)
-  next.set('Accept', 'application/json')
+  if (!next.has('Accept')) {
+    next.set('Accept', 'application/json')
+  }
   // Konteks app lapangan — dual operator+pengawas di APIAMIS dibatasi user_pekerjaan.
   if (!next.has('X-Arumanis-App')) {
     next.set('X-Arumanis-App', 'pengawas')
@@ -222,6 +224,30 @@ export function getPaginationMeta(payload: unknown) {
   return meta as UnknownRecord
 }
 
+export type BlobDownloadResult = {
+  blob: Blob
+  /** Nama berkas dari Content-Disposition; null bila header tidak terbaca (mis. CORS). */
+  filename: string | null
+}
+
+/** Ambil nama berkas dari header Content-Disposition (filename* RFC 5987 didahulukan). */
+export function parseContentDispositionFilename(header: string | null | undefined): string | null {
+  if (!header) return null
+
+  const encoded = /filename\*\s*=\s*[^']*'[^']*'([^;]+)/i.exec(header)?.[1]?.trim()
+  if (encoded) {
+    try {
+      const decoded = decodeURIComponent(encoded.replace(/^"|"$/g, ''))
+      if (decoded) return decoded
+    } catch {
+      // Abaikan encoding rusak, lanjut ke filename biasa.
+    }
+  }
+
+  const plain = /filename\s*=\s*"?([^";]+)"?/i.exec(header)?.[1]?.trim()
+  return plain || null
+}
+
 export function createHttpTransport(config: ApiClientConfig) {
   const credentials = config.credentials ?? 'include'
 
@@ -252,8 +278,43 @@ export function createHttpTransport(config: ApiClientConfig) {
     return payload
   }
 
+  /** Sama dengan request, tetapi respons sukses dibaca sebagai Blob unduhan. */
+  async function requestBlob(url: string, options: RequestOptions = {}): Promise<BlobDownloadResult> {
+    const { body: rawBody, ...rest } = options
+    const init: RequestInit = {
+      credentials,
+      ...rest,
+      headers: await buildHeaders(rest.headers, rawBody, config.getAuthHeader),
+    }
+
+    const body = toBody(rawBody)
+    if (body !== undefined) {
+      init.body = body
+    }
+
+    config.logger?.request?.(url, init.method ?? 'GET')
+    const response = await fetch(url, init)
+
+    if (!response.ok) {
+      const payload = await readPayload(response)
+      config.logger?.response?.(url, response.status, summarizePayload(payload))
+      const message = extractMessage(payload) || response.statusText || 'Request failed'
+      config.logger?.error?.(url, response.status, summarizePayload(payload))
+      throw new ApiError(message, response.status, payload)
+    }
+
+    const blob = await response.blob()
+    config.logger?.response?.(url, response.status, { type: 'blob', size: blob.size })
+    return {
+      blob,
+      filename: parseContentDispositionFilename(response.headers.get('content-disposition')),
+    }
+  }
+
   return {
     requestApi: <T>(path: string, options?: RequestOptions) =>
       request(`${config.apiPrefix}${path}`, options) as Promise<T>,
+    requestApiBlob: (path: string, options?: RequestOptions) =>
+      requestBlob(`${config.apiPrefix}${path}`, options),
   }
 }

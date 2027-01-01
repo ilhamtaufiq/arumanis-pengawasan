@@ -7,6 +7,7 @@ export {
   unwrapEntity,
   unwrapCollection,
   getPaginationMeta,
+  type BlobDownloadResult,
   type KoordinatValidationResult,
   type RequestOptions,
 } from '@pengawas/api-client'
@@ -82,4 +83,6 @@ export const {
   uploadKontrakAddendum,
   generateAddendumNumbers,
   cancelAddendumNumberReservations,
+  getGeneratePaketPrefill,
+  generatePaketAddendum,
 } = client

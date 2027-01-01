@@ -550,3 +550,125 @@ export type DocumentRegister = {
   nilai?: number | null
   type?: { id: number; name: string; code: string } | null
 }
+
+/**
+ * Generate paket addendum (xlsx satu paket dokumen) dari apiamis.
+ * Prefill: nilai kosong = null, tanggal `YYYY-MM-DD`.
+ * Payload override: field tidak dikirim/null = nilai sistem,
+ * string kosong = kosongkan di berkas hasil. Override tidak mengubah
+ * data addendum, penomoran, maupun pengaturan.
+ */
+export type GeneratePaketDokumenNomor = {
+  nomor: string | null
+  tanggal: string | null
+}
+
+export type GeneratePaketPrefill = {
+  addendum_id: number
+  kontrak_id: number
+  /** Model adendum 1-5 hasil turunan backend; dapat diubah di form. */
+  model: number
+  model_terdeteksi: boolean
+  catatan_model: string
+  addendum_ke: number
+  alasan_perubahan: string | null
+  kontrak: {
+    kegiatan: string | null
+    sub_kegiatan: string | null
+    pekerjaan: string | null
+    lokasi: string | null
+    tahun_anggaran: number | null
+    bidang: string | null
+    nomor_kontrak_awal: string | null
+    tanggal_kontrak_awal: string | null
+    waktu_awal: string | null
+    tanggal_selesai_awal: string | null
+    nilai_awal: number | null
+    nilai_awal_terbilang: string | null
+    nilai_akhir: number | null
+    nilai_akhir_terbilang: string | null
+    tanggal_selesai_baru: string | null
+    waktu_baru: string | null
+  }
+  dokumen: {
+    permohonan: GeneratePaketDokumenNomor
+    undangan: GeneratePaketDokumenNomor
+    ba_negosiasi: GeneratePaketDokumenNomor & {
+      tempat: string | null
+      dasar: string | null
+    }
+    risalah: {
+      tanggal: string | null
+      jam: string | null
+      tempat: string | null
+    }
+    ba_penelitian: GeneratePaketDokumenNomor
+    ba_cco: GeneratePaketDokumenNomor
+    adendum: GeneratePaketDokumenNomor
+    perintah: GeneratePaketDokumenNomor
+  }
+  pejabat: {
+    nama_ppk: string | null
+    nip_ppk: string | null
+    jabatan_ppk: string | null
+    alamat_ppk: string | null
+    dasar_sk_ppk: string | null
+    nama_pptk: string | null
+    nama_pengawas: string | null
+    ketua_tim: string | null
+    anggota_tim_1: string | null
+    anggota_tim_2: string | null
+    anggota_tim_3: string | null
+    sk_tim_peneliti: string | null
+    dasar_sk_tim: string | null
+  }
+  penyedia: {
+    nama: string | null
+    alamat: string | null
+    direktur: string | null
+    pelaksana: string | null
+    akta: string | null
+  }
+  ringkasan_cco: {
+    nilai_awal: number | null
+    total_tambah: number
+    total_kurang: number
+    nilai_akhir: number | null
+    jumlah_item: number
+  }
+}
+
+export type GeneratePaketPayload = {
+  model?: number
+  addendum_ke?: number
+  alasan_perubahan?: string
+  dokumen?: {
+    permohonan?: Partial<Record<'nomor' | 'tanggal', string>>
+    undangan?: Partial<Record<'nomor' | 'tanggal', string>>
+    ba_negosiasi?: Partial<Record<'nomor' | 'tanggal' | 'tempat' | 'dasar', string>>
+    risalah?: Partial<Record<'tanggal' | 'jam' | 'tempat', string>>
+    ba_penelitian?: Partial<Record<'nomor' | 'tanggal', string>>
+    ba_cco?: Partial<Record<'nomor' | 'tanggal', string>>
+    adendum?: Partial<Record<'nomor' | 'tanggal', string>>
+    perintah?: Partial<Record<'nomor' | 'tanggal', string>>
+  }
+  pejabat?: Partial<
+    Record<
+      | 'nama_ppk'
+      | 'nip_ppk'
+      | 'jabatan_ppk'
+      | 'alamat_ppk'
+      | 'dasar_sk_ppk'
+      | 'nama_pptk'
+      | 'nama_pengawas'
+      | 'ketua_tim'
+      | 'anggota_tim_1'
+      | 'anggota_tim_2'
+      | 'anggota_tim_3'
+      | 'sk_tim_peneliti'
+      | 'dasar_sk_tim',
+      string
+    >
+  >
+  penyedia?: Partial<Record<'nama' | 'alamat' | 'direktur' | 'pelaksana' | 'akta', string>>
+}
